@@ -1,18 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Transaksi, 
-  KategoriPenerimaan, 
-  KategoriPenyaluran,
-  KATEGORI_PENERIMAAN_LABELS,
-  KATEGORI_PENYALURAN_LABELS,
-} from '@/types/lazisnu';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Transaksi, KategoriPenerimaan, KategoriPenyaluran } from '@/types/lazisnu';
+import { getKategoriByJenis } from '@/lib/kategori-utils';
 
 interface TransaksiFormProps {
   onSubmit: (transaksi: Omit<Transaksi, 'id'>) => void;
@@ -25,6 +20,14 @@ export function TransaksiForm({ onSubmit }: TransaksiFormProps) {
   const [keterangan, setKeterangan] = useState('');
   const [total, setTotal] = useState('');
   const [kategori, setKategori] = useState<string>('');
+  const [kategoriOptions, setKategoriOptions] = useState<Array<{ value: string; label: string }>>([]);
+
+  // Reload categories when dialog opens or jenis changes
+  useEffect(() => {
+    if (open) {
+      setKategoriOptions(getKategoriByJenis(jenis));
+    }
+  }, [open, jenis]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,9 +49,10 @@ export function TransaksiForm({ onSubmit }: TransaksiFormProps) {
     setOpen(false);
   };
 
-  const kategoriOptions = jenis === 'penerimaan' 
-    ? Object.entries(KATEGORI_PENERIMAAN_LABELS)
-    : Object.entries(KATEGORI_PENYALURAN_LABELS);
+  const handleJenisChange = (newJenis: 'penerimaan' | 'penyaluran') => {
+    setJenis(newJenis);
+    setKategori('');
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -63,7 +67,7 @@ export function TransaksiForm({ onSubmit }: TransaksiFormProps) {
           <DialogTitle>Tambah Transaksi Baru</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Tabs value={jenis} onValueChange={(v) => { setJenis(v as typeof jenis); setKategori(''); }}>
+          <Tabs value={jenis} onValueChange={(v) => handleJenisChange(v as typeof jenis)}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="penerimaan">Penerimaan</TabsTrigger>
               <TabsTrigger value="penyaluran">Penyaluran</TabsTrigger>
@@ -88,9 +92,9 @@ export function TransaksiForm({ onSubmit }: TransaksiFormProps) {
                 <SelectValue placeholder="Pilih kategori" />
               </SelectTrigger>
               <SelectContent>
-                {kategoriOptions.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
+                {kategoriOptions.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
                   </SelectItem>
                 ))}
               </SelectContent>
