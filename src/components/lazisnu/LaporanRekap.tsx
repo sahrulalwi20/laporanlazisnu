@@ -1,0 +1,105 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
+import { formatRupiah } from '@/lib/lazisnu-utils';
+
+interface LaporanRekapProps {
+  ringkasan: RingkasanKeuangan;
+  saldoAwal: number;
+}
+
+export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
+  const penerimaanBulanIni = ringkasan.totalPenerimaan - saldoAwal;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {/* Penerimaan */}
+      <Card className="shadow-card">
+        <CardHeader className="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-t-lg border-b border-emerald-200">
+          <CardTitle className="text-emerald-800">Penerimaan</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-6">Kategori</TableHead>
+                <TableHead className="text-right pr-6">Jumlah</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow className="bg-muted/50">
+                <TableCell className="pl-6 font-medium">Saldo Bulan Lalu</TableCell>
+                <TableCell className="text-right pr-6 font-medium">{formatRupiah(saldoAwal)}</TableCell>
+              </TableRow>
+              {Object.entries(KATEGORI_PENERIMAAN_LABELS).map(([key, label]) => {
+                const value = ringkasan.penerimaanPerKategori[key as keyof typeof ringkasan.penerimaanPerKategori];
+                return (
+                  <TableRow key={key}>
+                    <TableCell className="pl-6">{label}</TableCell>
+                    <TableCell className="text-right pr-6">{formatRupiah(value)}</TableCell>
+                  </TableRow>
+                );
+              })}
+              <TableRow className="bg-emerald-50 font-semibold">
+                <TableCell className="pl-6">JUMLAH PENERIMAAN</TableCell>
+                <TableCell className="text-right pr-6 text-emerald-700">
+                  {formatRupiah(ringkasan.totalPenerimaan)}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Penyaluran */}
+      <Card className="shadow-card">
+        <CardHeader className="bg-gradient-to-r from-amber-50 to-amber-100 rounded-t-lg border-b border-amber-200">
+          <CardTitle className="text-amber-800">Penyaluran</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-6">Program</TableHead>
+                <TableHead className="text-right pr-6">Jumlah</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Object.entries(KATEGORI_PENYALURAN_LABELS).map(([key, label]) => {
+                const value = ringkasan.penyaluranPerKategori[key as keyof typeof ringkasan.penyaluranPerKategori];
+                return (
+                  <TableRow key={key}>
+                    <TableCell className="pl-6">{label}</TableCell>
+                    <TableCell className="text-right pr-6">{formatRupiah(value)}</TableCell>
+                  </TableRow>
+                );
+              })}
+              <TableRow className="bg-amber-50 font-semibold">
+                <TableCell className="pl-6">JUMLAH PENYALURAN</TableCell>
+                <TableCell className="text-right pr-6 text-amber-700">
+                  {formatRupiah(ringkasan.totalPenyaluran)}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Saldo Akhir */}
+      <Card className="lg:col-span-2 shadow-card gradient-primary text-primary-foreground">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-primary-foreground/80 text-sm">Saldo Akhir Periode</p>
+              <p className="text-3xl font-bold">{formatRupiah(ringkasan.saldoAkhir)}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-primary-foreground/80 text-sm">Total Penerimaan Bulan Ini</p>
+              <p className="text-xl font-semibold">{formatRupiah(penerimaanBulanIni)}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
