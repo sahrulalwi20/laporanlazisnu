@@ -1,7 +1,8 @@
-import { Printer } from 'lucide-react';
+import { Printer, FileSpreadsheet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LaporanBulanan, RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
 import { formatRupiah, getNamaBulan } from '@/lib/lazisnu-utils';
+import { exportToExcel } from '@/lib/excel-export';
 
 interface CetakLaporanProps {
   laporan: LaporanBulanan;
@@ -9,9 +10,11 @@ interface CetakLaporanProps {
 }
 
 export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
+  const handleExportExcel = () => {
+    exportToExcel(laporan, ringkasan);
+  };
+
   const handlePrint = () => {
-    const penerimaanBulanIni = ringkasan.totalPenerimaan - laporan.saldoAwal;
-    
     const printContent = `
       <!DOCTYPE html>
       <html>
@@ -131,9 +134,15 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
   };
 
   return (
-    <Button onClick={handlePrint} variant="outline" className="gap-2">
-      <Printer className="h-4 w-4" />
-      Cetak Laporan
-    </Button>
+    <div className="flex gap-2">
+      <Button onClick={handleExportExcel} variant="default" className="gap-2 bg-primary hover:bg-primary/90">
+        <FileSpreadsheet className="h-4 w-4" />
+        Export Excel
+      </Button>
+      <Button onClick={handlePrint} variant="outline" className="gap-2">
+        <Printer className="h-4 w-4" />
+        Cetak Laporan
+      </Button>
+    </div>
   );
 }
