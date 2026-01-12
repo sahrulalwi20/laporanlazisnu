@@ -1,12 +1,73 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Header } from '@/components/lazisnu/Header';
+import { DashboardStats } from '@/components/lazisnu/DashboardStats';
+import { TransaksiForm } from '@/components/lazisnu/TransaksiForm';
+import { TransaksiTable } from '@/components/lazisnu/TransaksiTable';
+import { LaporanRekap } from '@/components/lazisnu/LaporanRekap';
+import { PengaturanForm } from '@/components/lazisnu/PengaturanForm';
+import { CetakLaporan } from '@/components/lazisnu/CetakLaporan';
+import { useLazisnu } from '@/hooks/useLazisnu';
+import { getNamaBulan } from '@/lib/lazisnu-utils';
+import { LayoutDashboard, FileText, ListTodo } from 'lucide-react';
 
 const Index = () => {
+  const { laporan, ringkasan, updateLaporan, tambahTransaksi, hapusTransaksi } = useLazisnu();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen gradient-hero">
+      <Header upzisNama={laporan.upzisNama} />
+      
+      <main className="container py-8">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-foreground">
+              Laporan {getNamaBulan(laporan.bulan)} {laporan.tahun}
+            </h2>
+            <p className="text-muted-foreground">Kelola penerimaan dan penyaluran dana</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <TransaksiForm onSubmit={tambahTransaksi} />
+            <CetakLaporan laporan={laporan} ringkasan={ringkasan} />
+            <PengaturanForm laporan={laporan} onUpdate={updateLaporan} />
+          </div>
+        </div>
+
+        <Tabs defaultValue="dashboard" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsTrigger value="dashboard" className="gap-2">
+              <LayoutDashboard className="h-4 w-4" />
+              <span className="hidden sm:inline">Dashboard</span>
+            </TabsTrigger>
+            <TabsTrigger value="transaksi" className="gap-2">
+              <ListTodo className="h-4 w-4" />
+              <span className="hidden sm:inline">Transaksi</span>
+            </TabsTrigger>
+            <TabsTrigger value="laporan" className="gap-2">
+              <FileText className="h-4 w-4" />
+              <span className="hidden sm:inline">Laporan</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="dashboard" className="space-y-6 animate-fade-in">
+            <DashboardStats ringkasan={ringkasan} saldoAwal={laporan.saldoAwal} />
+            <TransaksiTable transaksi={laporan.transaksi} onHapus={hapusTransaksi} />
+          </TabsContent>
+
+          <TabsContent value="transaksi" className="animate-fade-in">
+            <TransaksiTable transaksi={laporan.transaksi} onHapus={hapusTransaksi} />
+          </TabsContent>
+
+          <TabsContent value="laporan" className="animate-fade-in">
+            <LaporanRekap ringkasan={ringkasan} saldoAwal={laporan.saldoAwal} />
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      <footer className="border-t bg-card py-6 mt-12">
+        <div className="container text-center text-sm text-muted-foreground">
+          <p>© {new Date().getFullYear()} LazisNU Keuangan • Sistem Rekap Laporan Keuangan</p>
+        </div>
+      </footer>
     </div>
   );
 };
