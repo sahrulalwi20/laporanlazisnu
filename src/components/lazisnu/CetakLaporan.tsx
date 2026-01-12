@@ -116,8 +116,8 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
         <div class="footer">
           <table class="footer-table">
             <tr>
-              <td width="33%">Diterima oleh</td>
-              <td width="34%">Dilaporkan oleh</td>
+              <td width="33%">Dilaporkan oleh</td>
+              <td width="34%">Diketahui oleh</td>
               <td width="33%">Disetujui oleh</td>
             </tr>
             <tr>
@@ -129,24 +129,20 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
               <td colspan="3" class="signature-space"></td>
             </tr>
             <tr>
-              <td></td>
               <td>
                 <div class="signature-line">${manajerKeuangan}</div>
               </td>
               <td>
                 <div class="signature-line">${ketua}</div>
-                <span style="margin: 0 30px;"></span>
+              </td>
+              <td>
                 <div class="signature-line">${sekretaris}</div>
               </td>
             </tr>
             <tr>
-              <td></td>
               <td class="role-label">MANAGER KEUANGAN</td>
-              <td>
-                <span class="role-label">KETUA</span>
-                <span style="margin: 0 50px;"></span>
-                <span class="role-label">SEKRETARIS</span>
-              </td>
+              <td class="role-label">KETUA</td>
+              <td class="role-label">SEKRETARIS</td>
             </tr>
           </table>
         </div>
