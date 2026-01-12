@@ -15,6 +15,16 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
   };
 
   const handlePrint = () => {
+    const tanggalLaporan = new Date().toLocaleDateString('id-ID', { 
+      day: 'numeric', 
+      month: 'long', 
+      year: 'numeric' 
+    });
+    
+    const ketua = laporan.pengurus?.ketua || '________________';
+    const sekretaris = laporan.pengurus?.sekretaris || '________________';
+    const manajerKeuangan = laporan.pengurus?.manajerKeuangan || '________________';
+
     const printContent = `
       <!DOCTYPE html>
       <html>
@@ -22,23 +32,29 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
         <title>Laporan LazisNU - ${getNamaBulan(laporan.bulan)} ${laporan.tahun}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Arial', sans-serif; padding: 40px; font-size: 12px; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .header h1 { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
-          .header h2 { font-size: 14px; margin-bottom: 5px; }
-          .header p { font-size: 12px; color: #666; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-          th { background-color: #f0f0f0; font-weight: bold; }
+          body { font-family: 'Arial', sans-serif; padding: 40px; font-size: 11px; }
+          .header { text-align: center; margin-bottom: 25px; }
+          .header h1 { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+          .header h2 { font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #1a5f2a; }
+          .header p { font-size: 11px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+          th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+          th { background-color: #1a5f2a; color: white; font-weight: bold; }
           .text-right { text-align: right; }
-          .section-title { background-color: #e8e8e8; font-weight: bold; }
-          .total-row { background-color: #d4edda; font-weight: bold; }
-          .total-penyaluran { background-color: #fff3cd; font-weight: bold; }
-          .saldo-akhir { background-color: #1a5f2a; color: white; font-weight: bold; font-size: 14px; }
-          .footer { margin-top: 40px; display: flex; justify-content: space-between; }
-          .footer-col { text-align: center; width: 30%; }
-          .footer-col p { margin-bottom: 60px; }
-          @media print { body { padding: 20px; } }
+          .text-center { text-align: center; }
+          .section-header td { background-color: #1a5f2a; color: white; font-weight: bold; }
+          .total-row td { background-color: #d4edda; font-weight: bold; }
+          .saldo-row td { background-color: #1a5f2a; color: white; font-weight: bold; font-size: 12px; }
+          .footer { margin-top: 30px; }
+          .footer-table { border: none; }
+          .footer-table td { border: none; text-align: center; vertical-align: top; padding: 5px 10px; }
+          .signature-space { height: 70px; }
+          .signature-line { border-bottom: 1px solid #000; display: inline-block; min-width: 150px; margin-bottom: 5px; }
+          .role-label { font-weight: bold; text-transform: uppercase; font-size: 10px; }
+          @media print { 
+            body { padding: 15px; } 
+            @page { margin: 1cm; }
+          }
         </style>
       </head>
       <body>
@@ -49,74 +65,90 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
         </div>
 
         <table>
-          <thead>
-            <tr class="section-title">
-              <th colspan="2">PENERIMAAN</th>
-            </tr>
-          </thead>
           <tbody>
+            <tr class="section-header">
+              <td colspan="2">PENERIMAAN</td>
+            </tr>
             <tr>
               <td>Saldo Bulan Lalu</td>
               <td class="text-right">${formatRupiah(laporan.saldoAwal)}</td>
             </tr>
             ${Object.entries(KATEGORI_PENERIMAAN_LABELS).map(([key, label]) => `
               <tr>
-                <td>${label}</td>
+                <td>${label.toUpperCase()}</td>
                 <td class="text-right">${formatRupiah(ringkasan.penerimaanPerKategori[key as keyof typeof ringkasan.penerimaanPerKategori])}</td>
               </tr>
             `).join('')}
             <tr class="total-row">
-              <td><strong>JUMLAH PENERIMAAN</strong></td>
-              <td class="text-right"><strong>${formatRupiah(ringkasan.totalPenerimaan)}</strong></td>
+              <td>JUMLAH PENERIMAAN</td>
+              <td class="text-right">${formatRupiah(ringkasan.totalPenerimaan)}</td>
             </tr>
           </tbody>
         </table>
 
         <table>
-          <thead>
-            <tr class="section-title">
-              <th colspan="2">PENYALURAN</th>
-            </tr>
-          </thead>
           <tbody>
+            <tr class="section-header">
+              <td colspan="2">PENYALURAN</td>
+            </tr>
             ${Object.entries(KATEGORI_PENYALURAN_LABELS).map(([key, label]) => `
               <tr>
-                <td>${label}</td>
+                <td>${label.toUpperCase()}</td>
                 <td class="text-right">${formatRupiah(ringkasan.penyaluranPerKategori[key as keyof typeof ringkasan.penyaluranPerKategori])}</td>
               </tr>
             `).join('')}
-            <tr class="total-penyaluran">
-              <td><strong>JUMLAH PENYALURAN</strong></td>
-              <td class="text-right"><strong>${formatRupiah(ringkasan.totalPenyaluran)}</strong></td>
+            <tr class="total-row">
+              <td>JUMLAH PENYALURAN</td>
+              <td class="text-right">${formatRupiah(ringkasan.totalPenyaluran)}</td>
             </tr>
           </tbody>
         </table>
 
         <table>
           <tbody>
-            <tr class="saldo-akhir">
-              <td><strong>JUMLAH SALDO</strong></td>
-              <td class="text-right"><strong>${formatRupiah(ringkasan.saldoAkhir)}</strong></td>
+            <tr class="saldo-row">
+              <td>JUMLAH SALDO</td>
+              <td class="text-right">${formatRupiah(ringkasan.saldoAkhir)}</td>
             </tr>
           </tbody>
         </table>
 
         <div class="footer">
-          <div class="footer-col">
-            <p>Mengetahui</p>
-            <p>________________</p>
-            <p>Ketua</p>
-          </div>
-          <div class="footer-col">
-            <p>Kediri, ${new Date().toLocaleDateString('id-ID')}</p>
-            <p>________________</p>
-            <p>Sekretaris</p>
-          </div>
-          <div class="footer-col">
-            <p>&nbsp;</p>
-            <p>________________</p>
-            <p>Manajer Keuangan</p>
-          </div>
+          <table class="footer-table">
+            <tr>
+              <td width="33%">Diterima oleh</td>
+              <td width="34%">Dilaporkan oleh</td>
+              <td width="33%">Disetujui oleh</td>
+            </tr>
+            <tr>
+              <td>${tanggalLaporan}</td>
+              <td>${tanggalLaporan}</td>
+              <td>${tanggalLaporan}</td>
+            </tr>
+            <tr>
+              <td colspan="3" class="signature-space"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>
+                <div class="signature-line">${manajerKeuangan}</div>
+              </td>
+              <td>
+                <div class="signature-line">${ketua}</div>
+                <span style="margin: 0 30px;"></span>
+                <div class="signature-line">${sekretaris}</div>
+              </td>
+            </tr>
+            <tr>
+              <td></td>
+              <td class="role-label">MANAGER KEUANGAN</td>
+              <td>
+                <span class="role-label">KETUA</span>
+                <span style="margin: 0 50px;"></span>
+                <span class="role-label">SEKRETARIS</span>
+              </td>
+            </tr>
+          </table>
         </div>
       </body>
       </html>
