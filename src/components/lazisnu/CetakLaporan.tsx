@@ -108,12 +108,17 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
 
         <table>
           <tbody>
+            <tr class="saldo-row">
+              <td>SALDO BULAN LALU</td>
+              <td class="text-right">${formatRupiah(laporan.saldoAwal)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <tbody>
             <tr class="section-header">
               <td colspan="2">PENERIMAAN</td>
-            </tr>
-            <tr>
-              <td>Saldo Bulan Lalu</td>
-              <td class="text-right">${formatRupiah(laporan.saldoAwal)}</td>
             </tr>
             ${Object.entries(KATEGORI_PENERIMAAN_LABELS).map(([key, label]) => `
               <tr>
@@ -123,7 +128,7 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
             `).join('')}
             <tr class="total-row">
               <td>JUMLAH PENERIMAAN</td>
-              <td class="text-right">${formatRupiah(ringkasan.totalPenerimaan)}</td>
+              <td class="text-right">${formatRupiah(ringkasan.totalPenerimaan - laporan.saldoAwal)}</td>
             </tr>
           </tbody>
         </table>
