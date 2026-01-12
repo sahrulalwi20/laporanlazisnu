@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
 import { formatRupiah } from '@/lib/lazisnu-utils';
+import { CopyButton } from './CopyButton';
 
 interface LaporanRekapProps {
   ringkasan: RingkasanKeuangan;
@@ -29,21 +30,34 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
             <TableBody>
               <TableRow className="bg-muted/50">
                 <TableCell className="pl-6 font-medium">Saldo Bulan Lalu</TableCell>
-                <TableCell className="text-right pr-6 font-medium">{formatRupiah(saldoAwal)}</TableCell>
+                <TableCell className="text-right pr-6 font-medium">
+                  <div className="flex items-center justify-end gap-1">
+                    {formatRupiah(saldoAwal)}
+                    <CopyButton value={saldoAwal} />
+                  </div>
+                </TableCell>
               </TableRow>
               {Object.entries(KATEGORI_PENERIMAAN_LABELS).map(([key, label]) => {
                 const value = ringkasan.penerimaanPerKategori[key as keyof typeof ringkasan.penerimaanPerKategori];
                 return (
                   <TableRow key={key}>
                     <TableCell className="pl-6">{label}</TableCell>
-                    <TableCell className="text-right pr-6">{formatRupiah(value)}</TableCell>
+                    <TableCell className="text-right pr-6">
+                      <div className="flex items-center justify-end gap-1">
+                        {formatRupiah(value)}
+                        <CopyButton value={value} />
+                      </div>
+                    </TableCell>
                   </TableRow>
                 );
               })}
               <TableRow className="bg-emerald-50 font-semibold">
                 <TableCell className="pl-6">JUMLAH PENERIMAAN</TableCell>
                 <TableCell className="text-right pr-6 text-emerald-700">
-                  {formatRupiah(ringkasan.totalPenerimaan)}
+                  <div className="flex items-center justify-end gap-1">
+                    {formatRupiah(ringkasan.totalPenerimaan)}
+                    <CopyButton value={ringkasan.totalPenerimaan} />
+                  </div>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -70,14 +84,22 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
                 return (
                   <TableRow key={key}>
                     <TableCell className="pl-6">{label}</TableCell>
-                    <TableCell className="text-right pr-6">{formatRupiah(value)}</TableCell>
+                    <TableCell className="text-right pr-6">
+                      <div className="flex items-center justify-end gap-1">
+                        {formatRupiah(value)}
+                        <CopyButton value={value} />
+                      </div>
+                    </TableCell>
                   </TableRow>
                 );
               })}
               <TableRow className="bg-amber-50 font-semibold">
                 <TableCell className="pl-6">JUMLAH PENYALURAN</TableCell>
                 <TableCell className="text-right pr-6 text-amber-700">
-                  {formatRupiah(ringkasan.totalPenyaluran)}
+                  <div className="flex items-center justify-end gap-1">
+                    {formatRupiah(ringkasan.totalPenyaluran)}
+                    <CopyButton value={ringkasan.totalPenyaluran} />
+                  </div>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -91,11 +113,17 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-primary-foreground/80 text-sm">Saldo Akhir Periode</p>
-              <p className="text-3xl font-bold">{formatRupiah(ringkasan.saldoAkhir)}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-3xl font-bold">{formatRupiah(ringkasan.saldoAkhir)}</p>
+                <CopyButton value={ringkasan.saldoAkhir} className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10" />
+              </div>
             </div>
             <div className="text-right">
               <p className="text-primary-foreground/80 text-sm">Total Penerimaan Bulan Ini</p>
-              <p className="text-xl font-semibold">{formatRupiah(penerimaanBulanIni)}</p>
+              <div className="flex items-center justify-end gap-2">
+                <p className="text-xl font-semibold">{formatRupiah(penerimaanBulanIni)}</p>
+                <CopyButton value={penerimaanBulanIni} className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10" />
+              </div>
             </div>
           </div>
         </CardContent>

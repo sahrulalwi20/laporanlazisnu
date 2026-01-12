@@ -14,10 +14,16 @@ function loadFromStorage(): LaporanBulanan {
     const data = JSON.parse(stored);
     return {
       ...data,
-      transaksi: data.transaksi.map((t: any) => ({
+      transaksi: data.transaksi?.map((t: any) => ({
         ...t,
         tanggal: new Date(t.tanggal),
-      })),
+      })) || [],
+      pengurus: data.pengurus || {
+        ketua: '',
+        noHpKetua: '',
+        sekretaris: '',
+        manajerKeuangan: '',
+      },
     };
   }
   return getDefaultLaporan();
@@ -31,6 +37,12 @@ function getDefaultLaporan(): LaporanBulanan {
     saldoAwal: 0,
     transaksi: [],
     upzisNama: 'UPZIS/JPZIS NU CARE LAZISNU',
+    pengurus: {
+      ketua: '',
+      noHpKetua: '',
+      sekretaris: '',
+      manajerKeuangan: '',
+    },
   };
 }
 
@@ -47,6 +59,10 @@ export function useLazisnu() {
       saveToStorage(newLaporan);
       return newLaporan;
     });
+  }, []);
+
+  const reloadLaporan = useCallback(() => {
+    setLaporan(loadFromStorage());
   }, []);
 
   const tambahTransaksi = useCallback((transaksi: Omit<Transaksi, 'id'>) => {
@@ -104,6 +120,7 @@ export function useLazisnu() {
     laporan,
     ringkasan,
     updateLaporan,
+    reloadLaporan,
     tambahTransaksi,
     hapusTransaksi,
     editTransaksi,

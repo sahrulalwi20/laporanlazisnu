@@ -25,12 +25,20 @@ export interface Transaksi {
   kategori: KategoriPenerimaan | KategoriPenyaluran;
 }
 
+export interface Pengurus {
+  ketua: string;
+  noHpKetua: string;
+  sekretaris: string;
+  manajerKeuangan: string;
+}
+
 export interface LaporanBulanan {
   bulan: number;
   tahun: number;
   saldoAwal: number;
   transaksi: Transaksi[];
   upzisNama: string;
+  pengurus: Pengurus;
 }
 
 export interface RingkasanKeuangan {

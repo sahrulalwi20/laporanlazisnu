@@ -1,17 +1,40 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { Header } from '@/components/lazisnu/Header';
 import { DashboardStats } from '@/components/lazisnu/DashboardStats';
 import { TransaksiForm } from '@/components/lazisnu/TransaksiForm';
 import { TransaksiTable } from '@/components/lazisnu/TransaksiTable';
 import { LaporanRekap } from '@/components/lazisnu/LaporanRekap';
-import { PengaturanForm } from '@/components/lazisnu/PengaturanForm';
 import { CetakLaporan } from '@/components/lazisnu/CetakLaporan';
 import { useLazisnu } from '@/hooks/useLazisnu';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
-import { LayoutDashboard, FileText, ListTodo } from 'lucide-react';
+import { LayoutDashboard, FileText, ListTodo, Settings } from 'lucide-react';
 
 const Index = () => {
-  const { laporan, ringkasan, updateLaporan, tambahTransaksi, hapusTransaksi } = useLazisnu();
+  const { laporan, ringkasan, reloadLaporan, tambahTransaksi, hapusTransaksi } = useLazisnu();
+
+  // Reload data when page becomes visible (after returning from settings)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        reloadLaporan();
+      }
+    };
+
+    const handleFocus = () => {
+      reloadLaporan();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [reloadLaporan]);
 
   return (
     <div className="min-h-screen gradient-hero">
@@ -28,7 +51,12 @@ const Index = () => {
           <div className="flex flex-wrap gap-2">
             <TransaksiForm onSubmit={tambahTransaksi} />
             <CetakLaporan laporan={laporan} ringkasan={ringkasan} />
-            <PengaturanForm laporan={laporan} onUpdate={updateLaporan} />
+            <Link to="/pengaturan">
+              <Button variant="outline" className="gap-2">
+                <Settings className="h-4 w-4" />
+                Pengaturan
+              </Button>
+            </Link>
           </div>
         </div>
 
