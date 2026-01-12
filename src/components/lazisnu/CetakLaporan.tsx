@@ -68,7 +68,7 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
           body { font-family: 'Arial', sans-serif; padding: 40px; font-size: 11px; }
           .header { margin-bottom: 25px; }
           .header-content { display: flex; align-items: center; justify-content: space-between; }
-          .header-logo { width: 100px; height: auto; }
+          .header-logo { width: 130px; height: auto; max-height: 80px; object-fit: contain; }
           .header-center { text-align: center; flex: 1; }
           .header h1 { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
           .header h2 { font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #1a5f2a; }
