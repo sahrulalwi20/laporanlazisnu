@@ -20,10 +20,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { EditTransaksiForm } from './EditTransaksiForm';
 
 interface TransaksiTableProps {
   transaksi: Transaksi[];
   onHapus: (id: string) => void;
+  onEdit?: (id: string, updates: Partial<Omit<Transaksi, 'id'>>) => void;
 }
 
 function getKategoriLabel(kategori: string): string {
@@ -32,7 +34,7 @@ function getKategoriLabel(kategori: string): string {
     || kategori;
 }
 
-export function TransaksiTable({ transaksi, onHapus }: TransaksiTableProps) {
+export function TransaksiTable({ transaksi, onHapus, onEdit }: TransaksiTableProps) {
   const sortedTransaksi = [...transaksi].sort(
     (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime()
   );
@@ -83,27 +85,32 @@ export function TransaksiTable({ transaksi, onHapus }: TransaksiTableProps) {
                       {t.jenis === 'penerimaan' ? '+' : '-'}{formatRupiah(t.total)}
                     </TableCell>
                     <TableCell className="pr-6 text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Hapus Transaksi?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Transaksi "{t.keterangan}" akan dihapus secara permanen.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Batal</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onHapus(t.id)}>
-                              Hapus
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <div className="flex items-center justify-end gap-1">
+                        {onEdit && (
+                          <EditTransaksiForm transaksi={t} onEdit={onEdit} />
+                        )}
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Hapus Transaksi?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Transaksi "{t.keterangan}" akan dihapus secara permanen.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Batal</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => onHapus(t.id)}>
+                                Hapus
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
