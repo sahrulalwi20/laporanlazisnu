@@ -33,7 +33,10 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Arial', sans-serif; padding: 40px; font-size: 11px; }
-          .header { text-align: center; margin-bottom: 25px; }
+          .header { margin-bottom: 25px; }
+          .header-content { display: flex; align-items: center; justify-content: space-between; }
+          .header-logo { width: 80px; height: auto; }
+          .header-center { text-align: center; flex: 1; }
           .header h1 { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
           .header h2 { font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #1a5f2a; }
           .header p { font-size: 11px; }
@@ -59,9 +62,15 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
       </head>
       <body>
         <div class="header">
-          <h1>REKAP LAPORAN KEUANGAN</h1>
-          <h2>${laporan.upzisNama}</h2>
-          <p>BULAN: ${getNamaBulan(laporan.bulan).toUpperCase()} ${laporan.tahun}</p>
+          <div class="header-content">
+            <img src="${window.location.origin}/images/logo-lazisnu.png" alt="Logo LAZISNU" class="header-logo" />
+            <div class="header-center">
+              <h1>REKAP LAPORAN KEUANGAN</h1>
+              <h2>${laporan.upzisNama}</h2>
+              <p>BULAN: ${getNamaBulan(laporan.bulan).toUpperCase()} ${laporan.tahun}</p>
+            </div>
+            <img src="${window.location.origin}/images/logo-nu.png" alt="Logo NU" class="header-logo" />
+          </div>
         </div>
 
         <table>
