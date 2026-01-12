@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Header } from '@/components/lazisnu/Header';
-import { LaporanBulanan } from '@/types/lazisnu';
+import { LaporanBulanan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
 import { toast } from 'sonner';
 
@@ -193,8 +193,12 @@ const Pengaturan = () => {
     toast.success('Kategori berhasil dihapus');
   };
 
-  const kategoriPenerimaan = kategoriList.filter(k => k.jenis === 'penerimaan');
-  const kategoriPenyaluran = kategoriList.filter(k => k.jenis === 'penyaluran');
+  const kategoriPenerimaanCustom = kategoriList.filter(k => k.jenis === 'penerimaan');
+  const kategoriPenyaluranCustom = kategoriList.filter(k => k.jenis === 'penyaluran');
+
+  // Default categories from types
+  const defaultKategoriPenerimaan = Object.entries(KATEGORI_PENERIMAAN_LABELS);
+  const defaultKategoriPenyaluran = Object.entries(KATEGORI_PENYALURAN_LABELS);
 
   return (
     <div className="min-h-screen gradient-hero">
@@ -399,40 +403,49 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {kategoriPenerimaan.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">
-                      Belum ada kategori pemasukan custom. Klik "Tambah" untuk menambahkan.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {kategoriPenerimaan.map((kategori) => (
-                        <div 
-                          key={kategori.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-200"
-                        >
-                          <span className="font-medium text-green-800">{kategori.nama}</span>
-                          <div className="flex gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                              onClick={() => handleOpenEditKategori(kategori)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
-                              onClick={() => handleDeleteKategori(kategori.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+                  <div className="space-y-2">
+                    {/* Default categories */}
+                    {defaultKategoriPenerimaan.map(([key, label]) => (
+                      <div 
+                        key={key}
+                        className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-200"
+                      >
+                        <span className="font-medium text-green-800">{label}</span>
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Lock className="h-4 w-4" />
+                          <span className="text-xs">Default</span>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    ))}
+                    
+                    {/* Custom categories */}
+                    {kategoriPenerimaanCustom.map((kategori) => (
+                      <div 
+                        key={kategori.id}
+                        className="flex items-center justify-between p-3 rounded-lg bg-green-100 border border-green-300"
+                      >
+                        <span className="font-medium text-green-800">{kategori.nama}</span>
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                            onClick={() => handleOpenEditKategori(kategori)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
+                            onClick={() => handleDeleteKategori(kategori.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -455,40 +468,49 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {kategoriPenyaluran.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">
-                      Belum ada kategori pengeluaran custom. Klik "Tambah" untuk menambahkan.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {kategoriPenyaluran.map((kategori) => (
-                        <div 
-                          key={kategori.id}
-                          className="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200"
-                        >
-                          <span className="font-medium text-red-800">{kategori.nama}</span>
-                          <div className="flex gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                              onClick={() => handleOpenEditKategori(kategori)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
-                              onClick={() => handleDeleteKategori(kategori.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+                  <div className="space-y-2">
+                    {/* Default categories */}
+                    {defaultKategoriPenyaluran.map(([key, label]) => (
+                      <div 
+                        key={key}
+                        className="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200"
+                      >
+                        <span className="font-medium text-red-800">{label}</span>
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Lock className="h-4 w-4" />
+                          <span className="text-xs">Default</span>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    ))}
+                    
+                    {/* Custom categories */}
+                    {kategoriPenyaluranCustom.map((kategori) => (
+                      <div 
+                        key={kategori.id}
+                        className="flex items-center justify-between p-3 rounded-lg bg-red-100 border border-red-300"
+                      >
+                        <span className="font-medium text-red-800">{kategori.nama}</span>
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                            onClick={() => handleOpenEditKategori(kategori)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
+                            onClick={() => handleDeleteKategori(kategori.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             </div>
