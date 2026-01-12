@@ -42,9 +42,9 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
           th { background-color: #1a5f2a; color: white; font-weight: bold; }
           .text-right { text-align: right; }
           .text-center { text-align: center; }
-          .section-header td { background-color: #1a5f2a; color: white; font-weight: bold; }
+          .section-header td { background-color: #e8f5e9; color: #000; font-weight: bold; }
           .total-row td { background-color: #d4edda; font-weight: bold; }
-          .saldo-row td { background-color: #1a5f2a; color: white; font-weight: bold; font-size: 12px; }
+          .saldo-row td { background-color: #e8f5e9; color: #000; font-weight: bold; font-size: 12px; }
           .footer { margin-top: 30px; }
           .footer-table { border: none; }
           .footer-table td { border: none; text-align: center; vertical-align: top; padding: 5px 10px; }
