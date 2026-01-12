@@ -3,13 +3,46 @@ import { Button } from '@/components/ui/button';
 import { LaporanBulanan, RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
 import { formatRupiah, getNamaBulan } from '@/lib/lazisnu-utils';
 import { exportToExcel } from '@/lib/excel-export';
+import { useEffect, useState } from 'react';
 
 interface CetakLaporanProps {
   laporan: LaporanBulanan;
   ringkasan: RingkasanKeuangan;
 }
 
+// Convert image to base64
+const imageToBase64 = async (url: string): Promise<string> => {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (error) {
+    console.error('Error loading image:', error);
+    return '';
+  }
+};
+
 export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
+  const [logoLazisnu, setLogoLazisnu] = useState<string>('');
+  const [logoNu, setLogoNu] = useState<string>('');
+
+  useEffect(() => {
+    const loadLogos = async () => {
+      const [lazisnu, nu] = await Promise.all([
+        imageToBase64('/images/logo-lazisnu.png'),
+        imageToBase64('/images/logo-nu.png')
+      ]);
+      setLogoLazisnu(lazisnu);
+      setLogoNu(nu);
+    };
+    loadLogos();
+  }, []);
+
   const handleExportExcel = () => {
     exportToExcel(laporan, ringkasan);
   };
@@ -63,13 +96,13 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
       <body>
         <div class="header">
           <div class="header-content">
-            <img src="${window.location.origin}/images/logo-lazisnu.png" alt="Logo LAZISNU" class="header-logo" />
+            ${logoLazisnu ? `<img src="${logoLazisnu}" alt="Logo LAZISNU" class="header-logo" />` : '<div style="width:80px"></div>'}
             <div class="header-center">
               <h1>REKAP LAPORAN KEUANGAN</h1>
               <h2>${laporan.upzisNama}</h2>
               <p>BULAN: ${getNamaBulan(laporan.bulan).toUpperCase()} ${laporan.tahun}</p>
             </div>
-            <img src="${window.location.origin}/images/logo-nu.png" alt="Logo NU" class="header-logo" />
+            ${logoNu ? `<img src="${logoNu}" alt="Logo NU" class="header-logo" />` : '<div style="width:80px"></div>'}
           </div>
         </div>
 
