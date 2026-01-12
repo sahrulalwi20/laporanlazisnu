@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
+import { RingkasanKeuangan } from '@/types/lazisnu';
 import { formatRupiah } from '@/lib/lazisnu-utils';
+import { getKategoriLabel } from '@/lib/kategori-utils';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface DashboardChartsProps {
@@ -34,14 +35,14 @@ export function DashboardCharts({ ringkasan, saldoAwal }: DashboardChartsProps) 
   const penerimaanData = Object.entries(ringkasan.penerimaanPerKategori)
     .filter(([_, value]) => value > 0)
     .map(([key, value]) => ({
-      name: KATEGORI_PENERIMAAN_LABELS[key as keyof typeof KATEGORI_PENERIMAAN_LABELS],
+      name: getKategoriLabel(key),
       value,
     }));
 
   const penyaluranData = Object.entries(ringkasan.penyaluranPerKategori)
     .filter(([_, value]) => value > 0)
     .map(([key, value]) => ({
-      name: KATEGORI_PENYALURAN_LABELS[key as keyof typeof KATEGORI_PENYALURAN_LABELS],
+      name: getKategoriLabel(key),
       value,
     }));
 

@@ -3,12 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { 
-  Transaksi, 
-  KATEGORI_PENERIMAAN_LABELS, 
-  KATEGORI_PENYALURAN_LABELS 
-} from '@/types/lazisnu';
+import { Transaksi } from '@/types/lazisnu';
 import { formatRupiah, formatDate } from '@/lib/lazisnu-utils';
+import { getKategoriLabel } from '@/lib/kategori-utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,12 +23,6 @@ interface TransaksiTableProps {
   transaksi: Transaksi[];
   onHapus: (id: string) => void;
   onEdit?: (id: string, updates: Partial<Omit<Transaksi, 'id'>>) => void;
-}
-
-function getKategoriLabel(kategori: string): string {
-  return KATEGORI_PENERIMAAN_LABELS[kategori as keyof typeof KATEGORI_PENERIMAAN_LABELS] 
-    || KATEGORI_PENYALURAN_LABELS[kategori as keyof typeof KATEGORI_PENYALURAN_LABELS]
-    || kategori;
 }
 
 export function TransaksiTable({ transaksi, onHapus, onEdit }: TransaksiTableProps) {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2, Lock } from 'lucide-react';
+import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,18 +9,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Header } from '@/components/lazisnu/Header';
-import { LaporanBulanan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
+import { LaporanBulanan } from '@/types/lazisnu';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
+import { 
+  loadAllKategori, 
+  saveOrUpdateKategori, 
+  deleteKategori as deleteKategoriUtil,
+  KategoriItem 
+} from '@/lib/kategori-utils';
 import { toast } from 'sonner';
 
 const STORAGE_KEY = 'lazisnu_data';
-const KATEGORI_STORAGE_KEY = 'lazisnu_kategori';
-
-interface KategoriCustom {
-  id: string;
-  nama: string;
-  jenis: 'penerimaan' | 'penyaluran';
-}
 
 function getDefaultLaporan(): LaporanBulanan {
   const now = new Date();
@@ -68,22 +67,9 @@ function saveToStorage(data: LaporanBulanan) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-function loadKategoriFromStorage(): KategoriCustom[] {
-  if (typeof window === 'undefined') return [];
-  const stored = localStorage.getItem(KATEGORI_STORAGE_KEY);
-  if (stored) {
-    return JSON.parse(stored);
-  }
-  return [];
-}
-
-function saveKategoriToStorage(data: KategoriCustom[]) {
-  localStorage.setItem(KATEGORI_STORAGE_KEY, JSON.stringify(data));
-}
-
 const Pengaturan = () => {
   const [laporan, setLaporan] = useState<LaporanBulanan>(loadFromStorage);
-  const [kategoriList, setKategoriList] = useState<KategoriCustom[]>(loadKategoriFromStorage);
+  const [kategoriList, setKategoriList] = useState<KategoriItem[]>(loadAllKategori);
   
   // Pengaturan Laporan
   const [upzisNama, setUpzisNama] = useState(laporan.upzisNama);
@@ -99,7 +85,7 @@ const Pengaturan = () => {
 
   // Kategori Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingKategori, setEditingKategori] = useState<KategoriCustom | null>(null);
+  const [editingKategori, setEditingKategori] = useState<KategoriItem | null>(null);
   const [kategoriNama, setKategoriNama] = useState('');
   const [kategoriJenis, setKategoriJenis] = useState<'penerimaan' | 'penyaluran'>('penerimaan');
 
@@ -147,7 +133,7 @@ const Pengaturan = () => {
     setIsDialogOpen(true);
   };
 
-  const handleOpenEditKategori = (kategori: KategoriCustom) => {
+  const handleOpenEditKategori = (kategori: KategoriItem) => {
     setEditingKategori(kategori);
     setKategoriNama(kategori.nama);
     setKategoriJenis(kategori.jenis);
@@ -160,45 +146,42 @@ const Pengaturan = () => {
       return;
     }
 
-    let updatedList: KategoriCustom[];
-    
     if (editingKategori) {
-      updatedList = kategoriList.map(k => 
-        k.id === editingKategori.id 
-          ? { ...k, nama: kategoriNama.trim(), jenis: kategoriJenis }
-          : k
-      );
-      toast.success('Kategori berhasil diperbarui');
-    } else {
-      const newKategori: KategoriCustom = {
-        id: `custom_${Date.now()}`,
+      // Update existing kategori
+      const updated: KategoriItem = {
+        ...editingKategori,
         nama: kategoriNama.trim(),
         jenis: kategoriJenis,
       };
-      updatedList = [...kategoriList, newKategori];
+      saveOrUpdateKategori(updated);
+      toast.success('Kategori berhasil diperbarui');
+    } else {
+      // Add new kategori
+      const newKategori: KategoriItem = {
+        id: `custom_${Date.now()}`,
+        nama: kategoriNama.trim(),
+        jenis: kategoriJenis,
+        isDefault: false,
+      };
+      saveOrUpdateKategori(newKategori);
       toast.success('Kategori berhasil ditambahkan');
     }
 
-    setKategoriList(updatedList);
-    saveKategoriToStorage(updatedList);
+    // Reload categories
+    setKategoriList(loadAllKategori());
     setIsDialogOpen(false);
     setKategoriNama('');
     setEditingKategori(null);
   };
 
-  const handleDeleteKategori = (id: string) => {
-    const updatedList = kategoriList.filter(k => k.id !== id);
-    setKategoriList(updatedList);
-    saveKategoriToStorage(updatedList);
+  const handleDeleteKategori = (kategori: KategoriItem) => {
+    deleteKategoriUtil(kategori.id, kategori.isDefault || false);
+    setKategoriList(loadAllKategori());
     toast.success('Kategori berhasil dihapus');
   };
 
-  const kategoriPenerimaanCustom = kategoriList.filter(k => k.jenis === 'penerimaan');
-  const kategoriPenyaluranCustom = kategoriList.filter(k => k.jenis === 'penyaluran');
-
-  // Default categories from types
-  const defaultKategoriPenerimaan = Object.entries(KATEGORI_PENERIMAAN_LABELS);
-  const defaultKategoriPenyaluran = Object.entries(KATEGORI_PENYALURAN_LABELS);
+  const kategoriPenerimaan = kategoriList.filter(k => k.jenis === 'penerimaan');
+  const kategoriPenyaluran = kategoriList.filter(k => k.jenis === 'penyaluran');
 
   return (
     <div className="min-h-screen gradient-hero">
@@ -403,49 +386,45 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    {/* Default categories */}
-                    {defaultKategoriPenerimaan.map(([key, label]) => (
-                      <div 
-                        key={key}
-                        className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-200"
-                      >
-                        <span className="font-medium text-green-800">{label}</span>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Lock className="h-4 w-4" />
-                          <span className="text-xs">Default</span>
+                  {kategoriPenerimaan.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      Belum ada kategori pemasukan. Klik "Tambah" untuk menambahkan.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {kategoriPenerimaan.map((kategori) => (
+                        <div 
+                          key={kategori.id}
+                          className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-200"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-green-800">{kategori.nama}</span>
+                            {kategori.isDefault && (
+                              <span className="text-xs px-2 py-0.5 bg-green-200 text-green-700 rounded">Default</span>
+                            )}
+                          </div>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                              onClick={() => handleOpenEditKategori(kategori)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
+                              onClick={() => handleDeleteKategori(kategori)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                    
-                    {/* Custom categories */}
-                    {kategoriPenerimaanCustom.map((kategori) => (
-                      <div 
-                        key={kategori.id}
-                        className="flex items-center justify-between p-3 rounded-lg bg-green-100 border border-green-300"
-                      >
-                        <span className="font-medium text-green-800">{kategori.nama}</span>
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                            onClick={() => handleOpenEditKategori(kategori)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
-                            onClick={() => handleDeleteKategori(kategori.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -468,49 +447,45 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    {/* Default categories */}
-                    {defaultKategoriPenyaluran.map(([key, label]) => (
-                      <div 
-                        key={key}
-                        className="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200"
-                      >
-                        <span className="font-medium text-red-800">{label}</span>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Lock className="h-4 w-4" />
-                          <span className="text-xs">Default</span>
+                  {kategoriPenyaluran.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      Belum ada kategori pengeluaran. Klik "Tambah" untuk menambahkan.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {kategoriPenyaluran.map((kategori) => (
+                        <div 
+                          key={kategori.id}
+                          className="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-red-800">{kategori.nama}</span>
+                            {kategori.isDefault && (
+                              <span className="text-xs px-2 py-0.5 bg-red-200 text-red-700 rounded">Default</span>
+                            )}
+                          </div>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                              onClick={() => handleOpenEditKategori(kategori)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
+                              onClick={() => handleDeleteKategori(kategori)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                    
-                    {/* Custom categories */}
-                    {kategoriPenyaluranCustom.map((kategori) => (
-                      <div 
-                        key={kategori.id}
-                        className="flex items-center justify-between p-3 rounded-lg bg-red-100 border border-red-300"
-                      >
-                        <span className="font-medium text-red-800">{kategori.nama}</span>
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                            onClick={() => handleOpenEditKategori(kategori)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-100"
-                            onClick={() => handleDeleteKategori(kategori.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -535,18 +510,20 @@ const Pengaturan = () => {
                   placeholder="Masukkan nama kategori"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Jenis Transaksi</Label>
-                <Select value={kategoriJenis} onValueChange={(v) => setKategoriJenis(v as 'penerimaan' | 'penyaluran')}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="penerimaan">Pemasukan (Penerimaan)</SelectItem>
-                    <SelectItem value="penyaluran">Pengeluaran (Penyaluran)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {!editingKategori && (
+                <div className="space-y-2">
+                  <Label>Jenis Transaksi</Label>
+                  <Select value={kategoriJenis} onValueChange={(v) => setKategoriJenis(v as 'penerimaan' | 'penyaluran')}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="penerimaan">Pemasukan (Penerimaan)</SelectItem>
+                      <SelectItem value="penyaluran">Pengeluaran (Penyaluran)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsDialogOpen(false)}>

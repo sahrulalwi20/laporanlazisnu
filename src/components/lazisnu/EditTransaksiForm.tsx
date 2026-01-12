@@ -1,18 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Transaksi, 
-  KategoriPenerimaan, 
-  KategoriPenyaluran,
-  KATEGORI_PENERIMAAN_LABELS,
-  KATEGORI_PENYALURAN_LABELS,
-} from '@/types/lazisnu';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Transaksi, KategoriPenerimaan, KategoriPenyaluran } from '@/types/lazisnu';
+import { getKategoriByJenis } from '@/lib/kategori-utils';
 
 interface EditTransaksiFormProps {
   transaksi: Transaksi;
@@ -28,6 +23,14 @@ export function EditTransaksiForm({ transaksi, onEdit }: EditTransaksiFormProps)
   const [keterangan, setKeterangan] = useState(transaksi.keterangan);
   const [total, setTotal] = useState(transaksi.total.toString());
   const [kategori, setKategori] = useState<string>(transaksi.kategori);
+  const [kategoriOptions, setKategoriOptions] = useState<Array<{ value: string; label: string }>>([]);
+
+  // Reload categories when dialog opens or jenis changes
+  useEffect(() => {
+    if (open) {
+      setKategoriOptions(getKategoriByJenis(jenis));
+    }
+  }, [open, jenis]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,11 +54,8 @@ export function EditTransaksiForm({ transaksi, onEdit }: EditTransaksiFormProps)
     if (newJenis !== transaksi.jenis) {
       setKategori('');
     }
+    setKategoriOptions(getKategoriByJenis(newJenis));
   };
-
-  const kategoriOptions = jenis === 'penerimaan' 
-    ? Object.entries(KATEGORI_PENERIMAAN_LABELS)
-    : Object.entries(KATEGORI_PENYALURAN_LABELS);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -94,9 +94,9 @@ export function EditTransaksiForm({ transaksi, onEdit }: EditTransaksiFormProps)
                 <SelectValue placeholder="Pilih kategori" />
               </SelectTrigger>
               <SelectContent>
-                {kategoriOptions.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
+                {kategoriOptions.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
                   </SelectItem>
                 ))}
               </SelectContent>
