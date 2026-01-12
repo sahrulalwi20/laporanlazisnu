@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/lazisnu/Header';
 import { DashboardStats } from '@/components/lazisnu/DashboardStats';
+import { DashboardCharts } from '@/components/lazisnu/DashboardCharts';
 import { TransaksiForm } from '@/components/lazisnu/TransaksiForm';
 import { TransaksiTable } from '@/components/lazisnu/TransaksiTable';
 import { LaporanRekap } from '@/components/lazisnu/LaporanRekap';
@@ -13,7 +14,7 @@ import { getNamaBulan } from '@/lib/lazisnu-utils';
 import { LayoutDashboard, FileText, ListTodo, Settings } from 'lucide-react';
 
 const Index = () => {
-  const { laporan, ringkasan, reloadLaporan, tambahTransaksi, hapusTransaksi } = useLazisnu();
+  const { laporan, ringkasan, reloadLaporan, tambahTransaksi, hapusTransaksi, editTransaksi } = useLazisnu();
 
   // Reload data when page becomes visible (after returning from settings)
   useEffect(() => {
@@ -78,11 +79,11 @@ const Index = () => {
 
           <TabsContent value="dashboard" className="space-y-6 animate-fade-in">
             <DashboardStats ringkasan={ringkasan} saldoAwal={laporan.saldoAwal} />
-            <TransaksiTable transaksi={laporan.transaksi} onHapus={hapusTransaksi} />
+            <DashboardCharts ringkasan={ringkasan} saldoAwal={laporan.saldoAwal} />
           </TabsContent>
 
           <TabsContent value="transaksi" className="animate-fade-in">
-            <TransaksiTable transaksi={laporan.transaksi} onHapus={hapusTransaksi} />
+            <TransaksiTable transaksi={laporan.transaksi} onHapus={hapusTransaksi} onEdit={editTransaksi} />
           </TabsContent>
 
           <TabsContent value="laporan" className="animate-fade-in">
