@@ -14,6 +14,28 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {/* Saldo Bulan Lalu */}
+      <Card className="shadow-card lg:col-span-2">
+        <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-t-lg border-b border-blue-200">
+          <CardTitle className="text-blue-800">Saldo Bulan Lalu</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableBody>
+              <TableRow className="bg-blue-50/50">
+                <TableCell className="pl-6 font-medium">Saldo Awal Periode</TableCell>
+                <TableCell className="text-right pr-6 font-semibold text-blue-700">
+                  <div className="flex items-center justify-end gap-1">
+                    {formatRupiah(saldoAwal)}
+                    <CopyButton value={saldoAwal} />
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
       {/* Penerimaan */}
       <Card className="shadow-card">
         <CardHeader className="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-t-lg border-b border-emerald-200">
@@ -28,15 +50,6 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow className="bg-muted/50">
-                <TableCell className="pl-6 font-medium">Saldo Bulan Lalu</TableCell>
-                <TableCell className="text-right pr-6 font-medium">
-                  <div className="flex items-center justify-end gap-1">
-                    {formatRupiah(saldoAwal)}
-                    <CopyButton value={saldoAwal} />
-                  </div>
-                </TableCell>
-              </TableRow>
               {Object.entries(KATEGORI_PENERIMAAN_LABELS).map(([key, label]) => {
                 const value = ringkasan.penerimaanPerKategori[key as keyof typeof ringkasan.penerimaanPerKategori];
                 return (
@@ -55,8 +68,8 @@ export function LaporanRekap({ ringkasan, saldoAwal }: LaporanRekapProps) {
                 <TableCell className="pl-6">JUMLAH PENERIMAAN</TableCell>
                 <TableCell className="text-right pr-6 text-emerald-700">
                   <div className="flex items-center justify-end gap-1">
-                    {formatRupiah(ringkasan.totalPenerimaan)}
-                    <CopyButton value={ringkasan.totalPenerimaan} />
+                    {formatRupiah(penerimaanBulanIni)}
+                    <CopyButton value={penerimaanBulanIni} />
                   </div>
                 </TableCell>
               </TableRow>
