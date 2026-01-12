@@ -164,13 +164,13 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
           <table class="footer-table">
             <tr>
               <td width="33%">Dilaporkan oleh</td>
-              <td width="34%">Diketahui oleh</td>
-              <td width="33%">Disetujui oleh</td>
+              <td width="34%">Disetujui oleh</td>
+              <td width="33%"></td>
             </tr>
             <tr>
               <td>${tanggalLaporan}</td>
               <td>${tanggalLaporan}</td>
-              <td>${tanggalLaporan}</td>
+              <td></td>
             </tr>
             <tr>
               <td colspan="3" class="signature-space"></td>
