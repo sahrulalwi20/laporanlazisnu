@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import { LaporanBulanan, RingkasanKeuangan, KATEGORI_PENERIMAAN_LABELS, KATEGORI_PENYALURAN_LABELS } from '@/types/lazisnu';
-import { formatRupiah, getNamaBulan } from '@/lib/lazisnu-utils';
+import { getNamaBulan } from '@/lib/lazisnu-utils';
 
 export function exportToExcel(laporan: LaporanBulanan, ringkasan: RingkasanKeuangan) {
   const wb = XLSX.utils.book_new();
@@ -44,12 +44,16 @@ export function exportToExcel(laporan: LaporanBulanan, ringkasan: RingkasanKeuan
   wsData.push([]); // Empty row
   wsData.push([]); // Empty row
   
-  // Footer signatures
+  // Footer signatures with pengurus names
+  const ketua = laporan.pengurus?.ketua || '________________';
+  const sekretaris = laporan.pengurus?.sekretaris || '________________';
+  const manajerKeuangan = laporan.pengurus?.manajerKeuangan || '________________';
+  
   wsData.push(['Mengetahui', '', `Kediri, ${new Date().toLocaleDateString('id-ID')}`]);
   wsData.push([]);
   wsData.push([]);
   wsData.push([]);
-  wsData.push(['________________', '', '________________', '', '________________']);
+  wsData.push([ketua, '', sekretaris, '', manajerKeuangan]);
   wsData.push(['Ketua', '', 'Sekretaris', '', 'Manajer Keuangan']);
   
   // Create worksheet
