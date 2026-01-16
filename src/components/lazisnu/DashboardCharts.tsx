@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RingkasanKeuangan } from '@/types/lazisnu';
 import { formatRupiah } from '@/lib/lazisnu-utils';
-import { getKategoriLabel } from '@/lib/kategori-utils';
+import { useKategori } from '@/contexts/KategoriContext';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface DashboardChartsProps {
@@ -30,19 +30,20 @@ const PENYALURAN_COLORS = [
 ];
 
 export function DashboardCharts({ ringkasan, saldoAwal }: DashboardChartsProps) {
+  const { getLabel } = useKategori();
   const penerimaanBulanIni = ringkasan.totalPenerimaan - saldoAwal;
 
   const penerimaanData = Object.entries(ringkasan.penerimaanPerKategori)
     .filter(([_, value]) => value > 0)
     .map(([key, value]) => ({
-      name: getKategoriLabel(key),
+      name: getLabel(key),
       value,
     }));
 
   const penyaluranData = Object.entries(ringkasan.penyaluranPerKategori)
     .filter(([_, value]) => value > 0)
     .map(([key, value]) => ({
-      name: getKategoriLabel(key),
+      name: getLabel(key),
       value,
     }));
 
