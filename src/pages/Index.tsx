@@ -9,12 +9,23 @@ import { TransaksiForm } from '@/components/lazisnu/TransaksiForm';
 import { TransaksiTable } from '@/components/lazisnu/TransaksiTable';
 import { LaporanRekap } from '@/components/lazisnu/LaporanRekap';
 import { CetakLaporan } from '@/components/lazisnu/CetakLaporan';
+import { MonthSelector } from '@/components/lazisnu/MonthSelector';
 import { useLazisnu } from '@/hooks/useLazisnu';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
 import { LayoutDashboard, FileText, ListTodo, Settings } from 'lucide-react';
 
 const Index = () => {
-  const { laporan, ringkasan, reloadLaporan, tambahTransaksi, hapusTransaksi, editTransaksi } = useLazisnu();
+  const { 
+    laporan, 
+    ringkasan, 
+    currentMonth,
+    availableMonths,
+    reloadLaporan, 
+    tambahTransaksi, 
+    hapusTransaksi, 
+    editTransaksi,
+    changeMonth,
+  } = useLazisnu();
 
   // Reload data when page becomes visible (after returning from settings)
   useEffect(() => {
@@ -42,23 +53,32 @@ const Index = () => {
       <Header upzisNama={laporan.upzisNama} />
       
       <main className="container py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">
-              Laporan {getNamaBulan(laporan.bulan)} {laporan.tahun}
-            </h2>
-            <p className="text-muted-foreground">Kelola penerimaan dan penyaluran dana</p>
+        <div className="mb-6 flex flex-col gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground">
+                Laporan {getNamaBulan(currentMonth.bulan)} {currentMonth.tahun}
+              </h2>
+              <p className="text-muted-foreground">Kelola penerimaan dan penyaluran dana</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <TransaksiForm onSubmit={tambahTransaksi} />
+              <CetakLaporan laporan={laporan} ringkasan={ringkasan} />
+              <Link to="/pengaturan">
+                <Button variant="outline" className="gap-2">
+                  <Settings className="h-4 w-4" />
+                  Pengaturan
+                </Button>
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <TransaksiForm onSubmit={tambahTransaksi} />
-            <CetakLaporan laporan={laporan} ringkasan={ringkasan} />
-            <Link to="/pengaturan">
-              <Button variant="outline" className="gap-2">
-                <Settings className="h-4 w-4" />
-                Pengaturan
-              </Button>
-            </Link>
-          </div>
+          
+          <MonthSelector
+            bulan={currentMonth.bulan}
+            tahun={currentMonth.tahun}
+            availableMonths={availableMonths}
+            onChange={changeMonth}
+          />
         </div>
 
         <Tabs defaultValue="dashboard" className="space-y-6">

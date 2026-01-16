@@ -41,6 +41,12 @@ export interface LaporanBulanan {
   pengurus: Pengurus;
 }
 
+export interface DataLazisnu {
+  laporanBulanan: Record<string, LaporanBulanan>; // key: "YYYY-MM" format
+  upzisNama: string;
+  pengurus: Pengurus;
+}
+
 export interface RingkasanKeuangan {
   totalPenerimaan: number;
   totalPenyaluran: number;
