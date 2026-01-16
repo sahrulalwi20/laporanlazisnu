@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -10,9 +9,10 @@ import { TransaksiTable } from '@/components/lazisnu/TransaksiTable';
 import { LaporanRekap } from '@/components/lazisnu/LaporanRekap';
 import { CetakLaporan } from '@/components/lazisnu/CetakLaporan';
 import { MonthSelector } from '@/components/lazisnu/MonthSelector';
-import { useLazisnu } from '@/hooks/useLazisnu';
+import { useCloudData } from '@/hooks/useCloudData';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
-import { LayoutDashboard, FileText, ListTodo, Settings } from 'lucide-react';
+import { LayoutDashboard, FileText, ListTodo, Settings, Loader2, CloudOff, RefreshCw } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const Index = () => {
   const { 
@@ -20,33 +20,30 @@ const Index = () => {
     ringkasan, 
     currentMonth,
     availableMonths,
+    isLoading,
     reloadLaporan, 
     tambahTransaksi, 
     hapusTransaksi, 
     editTransaksi,
     changeMonth,
-  } = useLazisnu();
+  } = useCloudData();
 
-  // Reload data when page becomes visible (after returning from settings)
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        reloadLaporan();
-      }
-    };
-
-    const handleFocus = () => {
-      reloadLaporan();
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
-    };
-  }, [reloadLaporan]);
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen gradient-hero">
+        <Header upzisNama="UPZIS/JPZIS NU CARE LAZISNU" />
+        <main className="container py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center space-y-4">
+              <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+              <p className="text-muted-foreground">Memuat data dari cloud...</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen gradient-hero">

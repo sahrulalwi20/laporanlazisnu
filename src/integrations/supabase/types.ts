@@ -14,7 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      kategori_custom: {
+        Row: {
+          created_at: string
+          id: string
+          jenis: string
+          nama: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          jenis: string
+          nama: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          jenis?: string
+          nama?: string
+        }
+        Relationships: []
+      }
+      laporan_bulanan: {
+        Row: {
+          bulan: string
+          created_at: string
+          desa: string | null
+          id: string
+          kabupaten: string | null
+          kecamatan: string | null
+          nama_ranting: string | null
+          nama_upzis: string | null
+          saldo_awal: number
+          updated_at: string
+        }
+        Insert: {
+          bulan: string
+          created_at?: string
+          desa?: string | null
+          id?: string
+          kabupaten?: string | null
+          kecamatan?: string | null
+          nama_ranting?: string | null
+          nama_upzis?: string | null
+          saldo_awal?: number
+          updated_at?: string
+        }
+        Update: {
+          bulan?: string
+          created_at?: string
+          desa?: string | null
+          id?: string
+          kabupaten?: string | null
+          kecamatan?: string | null
+          nama_ranting?: string | null
+          nama_upzis?: string | null
+          saldo_awal?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      transaksi: {
+        Row: {
+          created_at: string
+          id: string
+          jenis: string
+          jumlah: number
+          kategori: string
+          laporan_id: string
+          tanggal: string
+          updated_at: string
+          uraian: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          jenis: string
+          jumlah?: number
+          kategori: string
+          laporan_id: string
+          tanggal: string
+          updated_at?: string
+          uraian: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          jenis?: string
+          jumlah?: number
+          kategori?: string
+          laporan_id?: string
+          tanggal?: string
+          updated_at?: string
+          uraian?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaksi_laporan_id_fkey"
+            columns: ["laporan_id"]
+            isOneToOne: false
+            referencedRelation: "laporan_bulanan"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

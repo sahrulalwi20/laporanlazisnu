@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,121 +9,103 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Header } from '@/components/lazisnu/Header';
-import { LaporanBulanan } from '@/types/lazisnu';
 import { getNamaBulan } from '@/lib/lazisnu-utils';
-import { 
-  loadAllKategori, 
-  saveOrUpdateKategori, 
-  deleteKategori as deleteKategoriUtil,
-  KategoriItem 
-} from '@/lib/kategori-utils';
+import { useKategori, KategoriItem } from '@/contexts/KategoriContext';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-const STORAGE_KEY = 'lazisnu_data';
-
-function getDefaultLaporan(): LaporanBulanan {
-  const now = new Date();
-  return {
-    bulan: now.getMonth() + 1,
-    tahun: now.getFullYear(),
-    saldoAwal: 0,
-    transaksi: [],
-    upzisNama: 'UPZIS/JPZIS NU CARE LAZISNU',
-    pengurus: {
-      ketua: '',
-      noHpKetua: '',
-      sekretaris: '',
-      manajerKeuangan: '',
-    },
-  };
-}
-
-function loadFromStorage(): LaporanBulanan {
-  if (typeof window === 'undefined') {
-    return getDefaultLaporan();
-  }
-  
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    const data = JSON.parse(stored);
-    return {
-      ...data,
-      transaksi: data.transaksi?.map((t: any) => ({
-        ...t,
-        tanggal: new Date(t.tanggal),
-      })) || [],
-      pengurus: data.pengurus || {
-        ketua: '',
-        noHpKetua: '',
-        sekretaris: '',
-        manajerKeuangan: '',
-      },
-    };
-  }
-  return getDefaultLaporan();
-}
-
-function saveToStorage(data: LaporanBulanan) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
 const Pengaturan = () => {
-  const [laporan, setLaporan] = useState<LaporanBulanan>(loadFromStorage);
-  const [kategoriList, setKategoriList] = useState<KategoriItem[]>(loadAllKategori);
+  const { kategoriList, isLoading: kategoriLoading, addKategori, updateKategori, deleteKategori } = useKategori();
   
-  // Pengaturan Laporan
-  const [upzisNama, setUpzisNama] = useState(laporan.upzisNama);
-  const [saldoAwal, setSaldoAwal] = useState(laporan.saldoAwal.toString());
-  const [bulan, setBulan] = useState(laporan.bulan.toString());
-  const [tahun, setTahun] = useState(laporan.tahun.toString());
-  
-  // Data Pengurus
-  const [ketua, setKetua] = useState(laporan.pengurus?.ketua || '');
-  const [noHpKetua, setNoHpKetua] = useState(laporan.pengurus?.noHpKetua || '');
-  const [sekretaris, setSekretaris] = useState(laporan.pengurus?.sekretaris || '');
-  const [manajerKeuangan, setManajerKeuangan] = useState(laporan.pengurus?.manajerKeuangan || '');
+  // Pengaturan Laporan from cloud
+  const [isLoadingLaporan, setIsLoadingLaporan] = useState(true);
+  const [upzisNama, setUpzisNama] = useState('UPZIS/JPZIS NU CARE LAZISNU');
+  const [namaRanting, setNamaRanting] = useState('');
+  const [desa, setDesa] = useState('');
+  const [kecamatan, setKecamatan] = useState('');
+  const [kabupaten, setKabupaten] = useState('');
 
   // Kategori Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingKategori, setEditingKategori] = useState<KategoriItem | null>(null);
   const [kategoriNama, setKategoriNama] = useState('');
   const [kategoriJenis, setKategoriJenis] = useState<'penerimaan' | 'penyaluran'>('penerimaan');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
+  // Load current month's laporan data
+  useEffect(() => {
+    async function loadLaporanData() {
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      
+      const { data } = await supabase
+        .from('laporan_bulanan')
+        .select('*')
+        .eq('bulan', monthKey)
+        .maybeSingle();
 
-  const handleSaveLaporan = (e: React.FormEvent) => {
+      if (data) {
+        setUpzisNama(data.nama_upzis || 'UPZIS/JPZIS NU CARE LAZISNU');
+        setNamaRanting(data.nama_ranting || '');
+        setDesa(data.desa || '');
+        setKecamatan(data.kecamatan || '');
+        setKabupaten(data.kabupaten || '');
+      }
+      setIsLoadingLaporan(false);
+    }
+    
+    loadLaporanData();
+  }, []);
+
+  const handleSaveLaporan = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSaving(true);
     
-    const updatedLaporan: LaporanBulanan = {
-      ...laporan,
-      upzisNama,
-      saldoAwal: parseFloat(saldoAwal) || 0,
-      bulan: parseInt(bulan),
-      tahun: parseInt(tahun),
-    };
-    
-    saveToStorage(updatedLaporan);
-    setLaporan(updatedLaporan);
-    toast.success('Pengaturan laporan berhasil disimpan');
-  };
+    try {
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      
+      // Check if month exists
+      const { data: existing } = await supabase
+        .from('laporan_bulanan')
+        .select('id')
+        .eq('bulan', monthKey)
+        .maybeSingle();
 
-  const handleSavePengurus = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const updatedLaporan: LaporanBulanan = {
-      ...laporan,
-      pengurus: {
-        ketua,
-        noHpKetua,
-        sekretaris,
-        manajerKeuangan,
-      },
-    };
-    
-    saveToStorage(updatedLaporan);
-    setLaporan(updatedLaporan);
-    toast.success('Data pengurus berhasil disimpan');
+      if (existing) {
+        // Update existing
+        await supabase
+          .from('laporan_bulanan')
+          .update({
+            nama_upzis: upzisNama,
+            nama_ranting: namaRanting,
+            desa,
+            kecamatan,
+            kabupaten,
+          })
+          .eq('id', existing.id);
+      } else {
+        // Create new
+        await supabase
+          .from('laporan_bulanan')
+          .insert({
+            bulan: monthKey,
+            nama_upzis: upzisNama,
+            nama_ranting: namaRanting,
+            desa,
+            kecamatan,
+            kabupaten,
+            saldo_awal: 0,
+          });
+      }
+      
+      toast.success('Pengaturan laporan berhasil disimpan');
+    } catch (error) {
+      console.error('Error saving laporan:', error);
+      toast.error('Gagal menyimpan pengaturan');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleOpenAddKategori = (jenis: 'penerimaan' | 'penyaluran') => {
@@ -140,52 +122,52 @@ const Pengaturan = () => {
     setIsDialogOpen(true);
   };
 
-  const handleSaveKategori = () => {
+  const handleSaveKategori = async () => {
     if (!kategoriNama.trim()) {
       toast.error('Nama kategori tidak boleh kosong');
       return;
     }
 
+    setIsSaving(true);
+    
     if (editingKategori) {
-      // Update existing kategori
-      const updated: KategoriItem = {
-        ...editingKategori,
-        nama: kategoriNama.trim(),
-        jenis: kategoriJenis,
-      };
-      saveOrUpdateKategori(updated);
-      toast.success('Kategori berhasil diperbarui');
+      await updateKategori(editingKategori.id, kategoriNama.trim(), editingKategori.isDefault || false);
     } else {
-      // Add new kategori
-      const newKategori: KategoriItem = {
-        id: `custom_${Date.now()}`,
-        nama: kategoriNama.trim(),
-        jenis: kategoriJenis,
-        isDefault: false,
-      };
-      saveOrUpdateKategori(newKategori);
-      toast.success('Kategori berhasil ditambahkan');
+      await addKategori(kategoriNama.trim(), kategoriJenis);
     }
 
-    // Reload categories
-    setKategoriList(loadAllKategori());
+    setIsSaving(false);
     setIsDialogOpen(false);
     setKategoriNama('');
     setEditingKategori(null);
   };
 
-  const handleDeleteKategori = (kategori: KategoriItem) => {
-    deleteKategoriUtil(kategori.id, kategori.isDefault || false);
-    setKategoriList(loadAllKategori());
-    toast.success('Kategori berhasil dihapus');
+  const handleDeleteKategori = async (kategori: KategoriItem) => {
+    await deleteKategori(kategori.id, kategori.isDefault || false);
   };
 
   const kategoriPenerimaan = kategoriList.filter(k => k.jenis === 'penerimaan');
   const kategoriPenyaluran = kategoriList.filter(k => k.jenis === 'penyaluran');
 
+  if (isLoadingLaporan) {
+    return (
+      <div className="min-h-screen gradient-hero">
+        <Header upzisNama="UPZIS/JPZIS NU CARE LAZISNU" />
+        <main className="container py-8">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-center space-y-4">
+              <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+              <p className="text-muted-foreground">Memuat pengaturan...</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen gradient-hero">
-      <Header upzisNama={laporan.upzisNama} />
+      <Header upzisNama={upzisNama} />
       
       <main className="container py-8">
         <div className="mb-6">
@@ -202,22 +184,17 @@ const Pengaturan = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-foreground">Pengaturan</h2>
-              <p className="text-muted-foreground">Kelola pengaturan laporan, data pengurus, dan kategori transaksi</p>
+              <p className="text-muted-foreground">Kelola pengaturan laporan dan kategori transaksi</p>
             </div>
           </div>
         </div>
 
         <Tabs defaultValue="laporan" className="max-w-3xl">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="laporan" className="gap-2">
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Pengaturan Laporan</span>
               <span className="sm:hidden">Laporan</span>
-            </TabsTrigger>
-            <TabsTrigger value="pengurus" className="gap-2">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Data Pengurus</span>
-              <span className="sm:hidden">Pengurus</span>
             </TabsTrigger>
             <TabsTrigger value="kategori" className="gap-2">
               <Tags className="h-4 w-4" />
@@ -232,7 +209,7 @@ const Pengaturan = () => {
               <Card className="shadow-card">
                 <CardHeader>
                   <CardTitle>Pengaturan Laporan</CardTitle>
-                  <CardDescription>Atur nama UPZIS/JPZIS, periode laporan, dan saldo awal</CardDescription>
+                  <CardDescription>Atur informasi organisasi yang akan ditampilkan di laporan</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
@@ -245,118 +222,52 @@ const Pengaturan = () => {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="bulan">Bulan</Label>
-                      <Select value={bulan} onValueChange={setBulan}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 12 }, (_, i) => (
-                            <SelectItem key={i + 1} value={(i + 1).toString()}>
-                              {getNamaBulan(i + 1)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="tahun">Tahun</Label>
-                      <Select value={tahun} onValueChange={setTahun}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {years.map((y) => (
-                            <SelectItem key={y} value={y.toString()}>
-                              {y}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
                   <div className="space-y-2">
-                    <Label htmlFor="saldoAwal">Saldo Awal (Rp)</Label>
+                    <Label htmlFor="namaRanting">Nama Ranting</Label>
                     <Input
-                      id="saldoAwal"
-                      type="number"
-                      value={saldoAwal}
-                      onChange={(e) => setSaldoAwal(e.target.value)}
-                      placeholder="0"
-                      min="0"
+                      id="namaRanting"
+                      value={namaRanting}
+                      onChange={(e) => setNamaRanting(e.target.value)}
+                      placeholder="Nama Ranting"
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="desa">Desa/Kelurahan</Label>
+                      <Input
+                        id="desa"
+                        value={desa}
+                        onChange={(e) => setDesa(e.target.value)}
+                        placeholder="Nama Desa"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="kecamatan">Kecamatan</Label>
+                      <Input
+                        id="kecamatan"
+                        value={kecamatan}
+                        onChange={(e) => setKecamatan(e.target.value)}
+                        placeholder="Nama Kecamatan"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="kabupaten">Kabupaten/Kota</Label>
+                      <Input
+                        id="kabupaten"
+                        value={kabupaten}
+                        onChange={(e) => setKabupaten(e.target.value)}
+                        placeholder="Nama Kabupaten"
+                      />
+                    </div>
+                  </div>
+
                   <div className="flex justify-end pt-4">
-                    <Button type="submit" className="gap-2">
-                      <Save className="h-4 w-4" />
+                    <Button type="submit" className="gap-2" disabled={isSaving}>
+                      {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       Simpan Pengaturan
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </form>
-          </TabsContent>
-
-          {/* Tab Data Pengurus */}
-          <TabsContent value="pengurus">
-            <form onSubmit={handleSavePengurus}>
-              <Card className="shadow-card">
-                <CardHeader>
-                  <CardTitle>Data Pengurus</CardTitle>
-                  <CardDescription>Atur nama pengurus yang akan ditampilkan di laporan</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="ketua">Nama Ketua</Label>
-                      <Input
-                        id="ketua"
-                        value={ketua}
-                        onChange={(e) => setKetua(e.target.value)}
-                        placeholder="Nama Ketua"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="noHpKetua">No. HP Ketua</Label>
-                      <Input
-                        id="noHpKetua"
-                        value={noHpKetua}
-                        onChange={(e) => setNoHpKetua(e.target.value)}
-                        placeholder="08xxxxxxxxxx"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="sekretaris">Nama Sekretaris</Label>
-                    <Input
-                      id="sekretaris"
-                      value={sekretaris}
-                      onChange={(e) => setSekretaris(e.target.value)}
-                      placeholder="Nama Sekretaris"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="manajerKeuangan">Nama Manajer Keuangan</Label>
-                    <Input
-                      id="manajerKeuangan"
-                      value={manajerKeuangan}
-                      onChange={(e) => setManajerKeuangan(e.target.value)}
-                      placeholder="Nama Manajer Keuangan"
-                    />
-                  </div>
-
-                  <div className="flex justify-end pt-4">
-                    <Button type="submit" className="gap-2">
-                      <Save className="h-4 w-4" />
-                      Simpan Pengurus
                     </Button>
                   </div>
                 </CardContent>
@@ -386,7 +297,11 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {kategoriPenerimaan.length === 0 ? (
+                  {kategoriLoading ? (
+                    <div className="flex justify-center py-4">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : kategoriPenerimaan.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
                       Belum ada kategori pemasukan. Klik "Tambah" untuk menambahkan.
                     </p>
@@ -404,14 +319,16 @@ const Pengaturan = () => {
                             )}
                           </div>
                           <div className="flex gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                              onClick={() => handleOpenEditKategori(kategori)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                            {!kategori.isDefault && (
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                                onClick={() => handleOpenEditKategori(kategori)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            )}
                             <Button 
                               variant="ghost" 
                               size="icon"
@@ -447,7 +364,11 @@ const Pengaturan = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {kategoriPenyaluran.length === 0 ? (
+                  {kategoriLoading ? (
+                    <div className="flex justify-center py-4">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : kategoriPenyaluran.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
                       Belum ada kategori pengeluaran. Klik "Tambah" untuk menambahkan.
                     </p>
@@ -465,14 +386,16 @@ const Pengaturan = () => {
                             )}
                           </div>
                           <div className="flex gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
-                              onClick={() => handleOpenEditKategori(kategori)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                            {!kategori.isDefault && (
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-100"
+                                onClick={() => handleOpenEditKategori(kategori)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            )}
                             <Button 
                               variant="ghost" 
                               size="icon"
@@ -529,7 +452,8 @@ const Pengaturan = () => {
               <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                 Batal
               </Button>
-              <Button onClick={handleSaveKategori}>
+              <Button onClick={handleSaveKategori} disabled={isSaving}>
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                 {editingKategori ? 'Simpan Perubahan' : 'Tambah Kategori'}
               </Button>
             </DialogFooter>

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Transaksi } from '@/types/lazisnu';
 import { formatRupiah, formatDate } from '@/lib/lazisnu-utils';
-import { getKategoriLabel } from '@/lib/kategori-utils';
+import { useKategori } from '@/contexts/KategoriContext';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +26,8 @@ interface TransaksiTableProps {
 }
 
 export function TransaksiTable({ transaksi, onHapus, onEdit }: TransaksiTableProps) {
+  const { getLabel } = useKategori();
+  
   const sortedTransaksi = [...transaksi].sort(
     (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime()
   );
@@ -71,7 +73,7 @@ export function TransaksiTable({ transaksi, onHapus, onEdit }: TransaksiTablePro
                         {t.jenis === 'penerimaan' ? 'Masuk' : 'Keluar'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm">{getKategoriLabel(t.kategori)}</TableCell>
+                    <TableCell className="text-sm">{getLabel(t.kategori)}</TableCell>
                     <TableCell className={`text-right font-medium ${t.jenis === 'penerimaan' ? 'text-emerald-600' : 'text-amber-600'}`}>
                       {t.jenis === 'penerimaan' ? '+' : '-'}{formatRupiah(t.total)}
                     </TableCell>

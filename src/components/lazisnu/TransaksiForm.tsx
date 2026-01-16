@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Transaksi, KategoriPenerimaan, KategoriPenyaluran } from '@/types/lazisnu';
-import { getKategoriByJenis } from '@/lib/kategori-utils';
+import { useKategori } from '@/contexts/KategoriContext';
 
 interface TransaksiFormProps {
   onSubmit: (transaksi: Omit<Transaksi, 'id'>) => void;
@@ -20,14 +20,16 @@ export function TransaksiForm({ onSubmit }: TransaksiFormProps) {
   const [keterangan, setKeterangan] = useState('');
   const [total, setTotal] = useState('');
   const [kategori, setKategori] = useState<string>('');
-  const [kategoriOptions, setKategoriOptions] = useState<Array<{ value: string; label: string }>>([]);
+  
+  const { getByJenis, refetch } = useKategori();
+  const kategoriOptions = getByJenis(jenis);
 
-  // Reload categories when dialog opens or jenis changes
+  // Reload categories when dialog opens
   useEffect(() => {
     if (open) {
-      setKategoriOptions(getKategoriByJenis(jenis));
+      refetch();
     }
-  }, [open, jenis]);
+  }, [open, refetch]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
