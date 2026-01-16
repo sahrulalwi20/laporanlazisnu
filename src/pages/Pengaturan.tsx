@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Settings, Save, FileText, Users, Tags, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Settings, Save, FileText, Tags, Plus, Pencil, Trash2, Loader2, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,13 +9,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Header } from '@/components/lazisnu/Header';
-import { getNamaBulan } from '@/lib/lazisnu-utils';
 import { useKategori, KategoriItem } from '@/contexts/KategoriContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
 const Pengaturan = () => {
   const { kategoriList, isLoading: kategoriLoading, addKategori, updateKategori, deleteKategori } = useKategori();
+  const { updatePassword } = useAuth();
   
   // Pengaturan Laporan from cloud
   const [isLoadingLaporan, setIsLoadingLaporan] = useState(true);
@@ -24,6 +25,12 @@ const Pengaturan = () => {
   const [desa, setDesa] = useState('');
   const [kecamatan, setKecamatan] = useState('');
   const [kabupaten, setKabupaten] = useState('');
+
+  // Password change
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   // Kategori Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -108,6 +115,35 @@ const Pengaturan = () => {
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (newPassword.length < 6) {
+      toast.error('Password baru minimal 6 karakter');
+      return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+      toast.error('Konfirmasi password tidak cocok');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    
+    const { error } = await updatePassword(newPassword);
+    
+    if (error) {
+      toast.error('Gagal mengubah password: ' + error.message);
+    } else {
+      toast.success('Password berhasil diubah');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    }
+    
+    setIsChangingPassword(false);
+  };
+
   const handleOpenAddKategori = (jenis: 'penerimaan' | 'penyaluran') => {
     setEditingKategori(null);
     setKategoriNama('');
@@ -190,16 +226,18 @@ const Pengaturan = () => {
         </div>
 
         <Tabs defaultValue="laporan" className="max-w-3xl">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="laporan" className="gap-2">
               <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Pengaturan Laporan</span>
-              <span className="sm:hidden">Laporan</span>
+              <span className="hidden sm:inline">Laporan</span>
             </TabsTrigger>
             <TabsTrigger value="kategori" className="gap-2">
               <Tags className="h-4 w-4" />
-              <span className="hidden sm:inline">Kategori Transaksi</span>
-              <span className="sm:hidden">Kategori</span>
+              <span className="hidden sm:inline">Kategori</span>
+            </TabsTrigger>
+            <TabsTrigger value="keamanan" className="gap-2">
+              <Lock className="h-4 w-4" />
+              <span className="hidden sm:inline">Keamanan</span>
             </TabsTrigger>
           </TabsList>
 
@@ -412,6 +450,55 @@ const Pengaturan = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Tab Keamanan */}
+          <TabsContent value="keamanan">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle>Ganti Password</CardTitle>
+                <CardDescription>Ubah password akun Anda untuk keamanan</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="newPassword">Password Baru</Label>
+                    <Input
+                      id="newPassword"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Minimal 6 karakter"
+                      required
+                      minLength={6}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Konfirmasi Password Baru</Label>
+                    <Input
+                      id="confirmPassword"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Ulangi password baru"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <Button type="submit" className="gap-2" disabled={isChangingPassword}>
+                      {isChangingPassword ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Lock className="h-4 w-4" />
+                      )}
+                      Ganti Password
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
 
