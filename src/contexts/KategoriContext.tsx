@@ -1,6 +1,8 @@
 import { createContext, useContext, ReactNode } from 'react';
-import { useCloudKategori } from '@/hooks/useCloudKategori';
-export type { KategoriItem } from '@/hooks/useCloudKategori';
+import { useCloudKategori, KategoriItem } from '@/hooks/useCloudKategori';
+
+// Re-export for consumers
+export type { KategoriItem };
 
 interface KategoriContextType {
   kategoriList: KategoriItem[];
