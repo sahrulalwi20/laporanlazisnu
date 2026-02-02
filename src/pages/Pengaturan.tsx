@@ -27,6 +27,10 @@ const Pengaturan = () => {
   const [kecamatan, setKecamatan] = useState('');
   const [kabupaten, setKabupaten] = useState('');
 
+  // Saldo Awal (hanya untuk Januari)
+  const [saldoAwal, setSaldoAwal] = useState<number>(0);
+  const [isJanuary2026, setIsJanuary2026] = useState(false);
+
   // Pengurus
   const [namaKetua, setNamaKetua] = useState('');
   const [noHpKetua, setNoHpKetua] = useState('');
@@ -50,7 +54,13 @@ const Pengaturan = () => {
   useEffect(() => {
     async function loadLaporanData() {
       const now = new Date();
-      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const currentMonth = now.getMonth() + 1;
+      const currentYear = now.getFullYear();
+      const monthKey = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+      
+      // Check if current month is January 2026 (or first month with data)
+      const isJan2026 = currentMonth === 1 && currentYear === 2026;
+      setIsJanuary2026(isJan2026);
       
       const { data } = await supabase
         .from('laporan_bulanan')
@@ -68,6 +78,9 @@ const Pengaturan = () => {
         setNoHpKetua((data as any).no_hp_ketua || '');
         setNamaSekretaris((data as any).nama_sekretaris || '');
         setNamaManajerKeuangan((data as any).nama_manajer_keuangan || '');
+        if (isJan2026) {
+          setSaldoAwal(Number(data.saldo_awal) || 0);
+        }
       }
       setIsLoadingLaporan(false);
     }
@@ -90,21 +103,29 @@ const Pengaturan = () => {
         .eq('bulan', monthKey)
         .maybeSingle();
 
+      // Build update/insert data
+      const baseData = {
+        nama_upzis: upzisNama,
+        nama_ranting: namaRanting,
+        desa,
+        kecamatan,
+        kabupaten,
+        nama_ketua: namaKetua,
+        no_hp_ketua: noHpKetua,
+        nama_sekretaris: namaSekretaris,
+        nama_manajer_keuangan: namaManajerKeuangan,
+      };
+
+      // Add saldo_awal only for January 2026
+      const dataWithSaldo = isJanuary2026 
+        ? { ...baseData, saldo_awal: saldoAwal }
+        : baseData;
+
       if (existing) {
         // Update existing
         await supabase
           .from('laporan_bulanan')
-          .update({
-            nama_upzis: upzisNama,
-            nama_ranting: namaRanting,
-            desa,
-            kecamatan,
-            kabupaten,
-            nama_ketua: namaKetua,
-            no_hp_ketua: noHpKetua,
-            nama_sekretaris: namaSekretaris,
-            nama_manajer_keuangan: namaManajerKeuangan,
-          } as any)
+          .update(dataWithSaldo as any)
           .eq('id', existing.id);
       } else {
         // Create new
@@ -112,16 +133,8 @@ const Pengaturan = () => {
           .from('laporan_bulanan')
           .insert({
             bulan: monthKey,
-            nama_upzis: upzisNama,
-            nama_ranting: namaRanting,
-            desa,
-            kecamatan,
-            kabupaten,
-            saldo_awal: 0,
-            nama_ketua: namaKetua,
-            no_hp_ketua: noHpKetua,
-            nama_sekretaris: namaSekretaris,
-            nama_manajer_keuangan: namaManajerKeuangan,
+            ...dataWithSaldo,
+            saldo_awal: isJanuary2026 ? saldoAwal : 0,
           } as any);
       }
       
@@ -320,6 +333,30 @@ const Pengaturan = () => {
                       />
                     </div>
                   </div>
+
+                  {isJanuary2026 && (
+                    <div className="pt-4 border-t">
+                      <h4 className="font-medium mb-4 text-amber-700">Saldo Awal Tahun 2026</h4>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Masukkan saldo awal untuk memulai pencatatan keuangan tahun 2026. 
+                        Untuk bulan-bulan berikutnya, saldo awal akan dihitung otomatis dari saldo akhir bulan sebelumnya.
+                      </p>
+                      <div className="space-y-2">
+                        <Label htmlFor="saldoAwal">Saldo Awal (Rp)</Label>
+                        <div className="flex gap-1">
+                          <Input
+                            id="saldoAwal"
+                            type="number"
+                            value={saldoAwal}
+                            onChange={(e) => setSaldoAwal(Number(e.target.value) || 0)}
+                            placeholder="0"
+                            min={0}
+                          />
+                          <CopyButton value={saldoAwal} successMessage="Saldo awal disalin" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="pt-4 border-t">
                     <h4 className="font-medium mb-4">Data Pengurus</h4>
