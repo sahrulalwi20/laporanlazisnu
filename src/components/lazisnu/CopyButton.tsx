@@ -4,20 +4,24 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 interface CopyButtonProps {
-  value: number;
+  value: number | string;
   size?: 'sm' | 'default';
   className?: string;
+  successMessage?: string;
 }
 
-export function CopyButton({ value, size = 'sm', className }: CopyButtonProps) {
+export function CopyButton({ value, size = 'sm', className, successMessage = 'Nilai berhasil disalin' }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    // Copy without dots/commas - just the plain number
-    const plainNumber = value.toString();
-    await navigator.clipboard.writeText(plainNumber);
+    const textToCopy = value.toString();
+    if (!textToCopy) {
+      toast.error('Tidak ada nilai untuk disalin');
+      return;
+    }
+    await navigator.clipboard.writeText(textToCopy);
     setCopied(true);
-    toast.success('Nilai berhasil disalin');
+    toast.success(successMessage);
     setTimeout(() => setCopied(false), 2000);
   };
 

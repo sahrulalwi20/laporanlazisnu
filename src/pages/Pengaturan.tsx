@@ -13,6 +13,7 @@ import { useKategori, KategoriItem } from '@/contexts/KategoriContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { CopyButton } from '@/components/lazisnu/CopyButton';
 
 const Pengaturan = () => {
   const { kategoriList, isLoading: kategoriLoading, addKategori, updateKategori, deleteKategori } = useKategori();
@@ -325,42 +326,54 @@ const Pengaturan = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="namaKetua">Nama Ketua</Label>
-                        <Input
-                          id="namaKetua"
-                          value={namaKetua}
-                          onChange={(e) => setNamaKetua(e.target.value)}
-                          placeholder="Nama Ketua"
-                        />
+                        <div className="flex gap-1">
+                          <Input
+                            id="namaKetua"
+                            value={namaKetua}
+                            onChange={(e) => setNamaKetua(e.target.value)}
+                            placeholder="Nama Ketua"
+                          />
+                          <CopyButton value={namaKetua} successMessage="Nama Ketua disalin" />
+                        </div>
                       </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="noHpKetua">No. HP Ketua</Label>
-                        <Input
-                          id="noHpKetua"
-                          value={noHpKetua}
-                          onChange={(e) => setNoHpKetua(e.target.value)}
-                          placeholder="08xxxxxxxxxx"
-                        />
+                        <div className="flex gap-1">
+                          <Input
+                            id="noHpKetua"
+                            value={noHpKetua}
+                            onChange={(e) => setNoHpKetua(e.target.value)}
+                            placeholder="08xxxxxxxxxx"
+                          />
+                          <CopyButton value={noHpKetua} successMessage="No. HP Ketua disalin" />
+                        </div>
                       </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="namaSekretaris">Nama Sekretaris</Label>
-                        <Input
-                          id="namaSekretaris"
-                          value={namaSekretaris}
-                          onChange={(e) => setNamaSekretaris(e.target.value)}
-                          placeholder="Nama Sekretaris"
-                        />
+                        <div className="flex gap-1">
+                          <Input
+                            id="namaSekretaris"
+                            value={namaSekretaris}
+                            onChange={(e) => setNamaSekretaris(e.target.value)}
+                            placeholder="Nama Sekretaris"
+                          />
+                          <CopyButton value={namaSekretaris} successMessage="Nama Sekretaris disalin" />
+                        </div>
                       </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="namaManajerKeuangan">Nama Manajer Keuangan</Label>
-                        <Input
-                          id="namaManajerKeuangan"
-                          value={namaManajerKeuangan}
-                          onChange={(e) => setNamaManajerKeuangan(e.target.value)}
-                          placeholder="Nama Manajer Keuangan"
-                        />
+                        <div className="flex gap-1">
+                          <Input
+                            id="namaManajerKeuangan"
+                            value={namaManajerKeuangan}
+                            onChange={(e) => setNamaManajerKeuangan(e.target.value)}
+                            placeholder="Nama Manajer Keuangan"
+                          />
+                          <CopyButton value={namaManajerKeuangan} successMessage="Nama Manajer Keuangan disalin" />
+                        </div>
                       </div>
                     </div>
                   </div>
