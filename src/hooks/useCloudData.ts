@@ -161,6 +161,7 @@ export function useCloudData() {
         saldoAwal: Number(existing.saldo_awal),
         transaksi: transaksiList,
         upzisNama: existing.nama_upzis || 'UPZIS/JPZIS NU CARE LAZISNU',
+        namaRanting: existing.nama_ranting || '',
         pengurus: {
           ketua: existing.nama_ketua || '',
           noHpKetua: existing.no_hp_ketua || '',
@@ -307,6 +308,7 @@ export function useCloudData() {
     saldoAwal: 0,
     transaksi: [],
     upzisNama: 'UPZIS/JPZIS NU CARE LAZISNU',
+    namaRanting: '',
     pengurus: getDefaultPengurus(),
   };
 
