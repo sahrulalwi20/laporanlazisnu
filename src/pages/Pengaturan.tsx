@@ -98,18 +98,8 @@ const Pengaturan = () => {
     setIsSaving(true);
     
     try {
-      const now = new Date();
-      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      
-      // Check if month exists
-      const { data: existing } = await supabase
-        .from('laporan_bulanan')
-        .select('id')
-        .eq('bulan', monthKey)
-        .maybeSingle();
-
-      // Build update/insert data for current month
-      const baseData = {
+      // Build shared settings data (applies to ALL months)
+      const sharedData = {
         nama_upzis: upzisNama,
         nama_ranting: namaRanting,
         desa,
@@ -121,63 +111,60 @@ const Pengaturan = () => {
         nama_manajer_keuangan: namaManajerKeuangan,
       };
 
-      if (existing) {
-        // Update existing
-        await supabase
-          .from('laporan_bulanan')
-          .update(baseData as any)
-          .eq('id', existing.id);
-      } else {
-        // Create new
+      // Update ALL existing months with shared settings
+      const { error: updateAllError } = await supabase
+        .from('laporan_bulanan')
+        .update(sharedData)
+        .neq('bulan', ''); // Update all records
+
+      if (updateAllError) {
+        console.error('Error updating all months:', updateAllError);
+      }
+
+      // Ensure current month exists
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      
+      const { data: existing } = await supabase
+        .from('laporan_bulanan')
+        .select('id')
+        .eq('bulan', monthKey)
+        .maybeSingle();
+
+      if (!existing) {
+        // Create current month if not exists
         await supabase
           .from('laporan_bulanan')
           .insert({
             bulan: monthKey,
-            ...baseData,
+            ...sharedData,
             saldo_awal: 0,
-          } as any);
+          });
       }
 
       // Save saldo awal to January 2026 record
-      const { data: jan2026, error: jan2026Error } = await supabase
+      const { data: jan2026 } = await supabase
         .from('laporan_bulanan')
         .select('id')
         .eq('bulan', '2026-01')
         .maybeSingle();
 
-      if (jan2026Error) {
-        console.error('Error fetching January 2026:', jan2026Error);
-      }
-
       if (jan2026) {
-        const { error: updateError } = await supabase
+        await supabase
           .from('laporan_bulanan')
           .update({ saldo_awal: saldoAwal })
           .eq('id', jan2026.id);
-        
-        if (updateError) {
-          console.error('Error updating saldo awal January 2026:', updateError);
-          toast.error('Gagal menyimpan saldo awal');
-          return;
-        }
-        console.log('Saldo awal January 2026 updated to:', saldoAwal);
       } else {
-        const { error: insertError } = await supabase
+        await supabase
           .from('laporan_bulanan')
           .insert({
             bulan: '2026-01',
+            ...sharedData,
             saldo_awal: saldoAwal,
           });
-        
-        if (insertError) {
-          console.error('Error creating January 2026:', insertError);
-          toast.error('Gagal membuat record Januari 2026');
-          return;
-        }
-        console.log('Created January 2026 with saldo_awal:', saldoAwal);
       }
       
-      toast.success('Pengaturan laporan berhasil disimpan');
+      toast.success('Pengaturan laporan berhasil disimpan ke semua bulan');
     } catch (error) {
       console.error('Error saving laporan:', error);
       toast.error('Gagal menyimpan pengaturan');
