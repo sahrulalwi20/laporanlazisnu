@@ -44,10 +44,16 @@ export function useCloudData() {
   }, []);
 
   // Calculate saldo awal from previous month
-  const calculateSaldoAwal = useCallback(async (bulan: number, tahun: number): Promise<number> => {
-    // Get all months before current
+  // For January 2026 (awal tahun buku), use manual value from database
+  const calculateSaldoAwal = useCallback(async (bulan: number, tahun: number): Promise<number | null> => {
     const currentKey = getMonthKey(bulan, tahun);
     
+    // For January 2026 (first fiscal month), return null to use manual value
+    if (currentKey === '2026-01') {
+      return null; // Use whatever is set in database
+    }
+    
+    // Get previous month
     const { data: allMonths } = await supabase
       .from('laporan_bulanan')
       .select('id, bulan, saldo_awal')
@@ -91,7 +97,8 @@ export function useCloudData() {
         .maybeSingle();
 
       // Calculate saldo awal from previous month
-      const saldoAwal = await calculateSaldoAwal(currentMonth.bulan, currentMonth.tahun);
+      // Returns null for January 2026 (use manual value)
+      const calculatedSaldoAwal = await calculateSaldoAwal(currentMonth.bulan, currentMonth.tahun);
 
       if (!existing) {
         // Create new month record
@@ -99,7 +106,7 @@ export function useCloudData() {
           .from('laporan_bulanan')
           .insert({
             bulan: monthKey,
-            saldo_awal: saldoAwal,
+            saldo_awal: calculatedSaldoAwal ?? 0,
           })
           .select()
           .single();
@@ -113,14 +120,14 @@ export function useCloudData() {
 
         existing = newLaporan;
         fetchAvailableMonths();
-      } else {
-        // Update saldo awal if it changed
-        if (Number(existing.saldo_awal) !== saldoAwal) {
+      } else if (calculatedSaldoAwal !== null) {
+        // Update saldo awal only for non-January 2026 months
+        if (Number(existing.saldo_awal) !== calculatedSaldoAwal) {
           await supabase
             .from('laporan_bulanan')
-            .update({ saldo_awal: saldoAwal })
+            .update({ saldo_awal: calculatedSaldoAwal })
             .eq('id', existing.id);
-          existing.saldo_awal = saldoAwal;
+          existing.saldo_awal = calculatedSaldoAwal;
         }
       }
 
