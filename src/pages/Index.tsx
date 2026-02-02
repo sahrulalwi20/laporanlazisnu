@@ -47,7 +47,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen gradient-hero">
-      <Header upzisNama={laporan.upzisNama} />
+      <Header upzisNama={laporan.namaRanting ? `${laporan.upzisNama} ${laporan.namaRanting}` : laporan.upzisNama} />
       
       <main className="container py-8">
         <div className="mb-6 flex flex-col gap-4">
