@@ -50,6 +50,7 @@ export function useCloudData() {
     
     // For January 2026 (first fiscal month), return null to use manual value
     if (currentKey === '2026-01') {
+      console.log('January 2026 detected - using manual saldo_awal from database');
       return null; // Use whatever is set in database
     }
     
@@ -64,6 +65,7 @@ export function useCloudData() {
     if (!allMonths || allMonths.length === 0) return 0;
 
     const prevMonth = allMonths[0];
+    console.log('Previous month for saldo calculation:', prevMonth.bulan, 'saldo_awal:', prevMonth.saldo_awal);
     
     // Get transactions for previous month
     const { data: transactions } = await supabase
@@ -81,7 +83,9 @@ export function useCloudData() {
       .filter((t) => t.jenis === 'penyaluran')
       .reduce((sum, t) => sum + Number(t.jumlah), 0);
 
-    return Number(prevMonth.saldo_awal) + totalPenerimaan - totalPenyaluran;
+    const calculated = Number(prevMonth.saldo_awal) + totalPenerimaan - totalPenyaluran;
+    console.log('Calculated saldo_awal for', currentKey, ':', calculated);
+    return calculated;
   }, []);
 
   // Fetch laporan for current month

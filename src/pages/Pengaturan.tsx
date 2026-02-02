@@ -139,24 +139,42 @@ const Pengaturan = () => {
       }
 
       // Save saldo awal to January 2026 record
-      const { data: jan2026 } = await supabase
+      const { data: jan2026, error: jan2026Error } = await supabase
         .from('laporan_bulanan')
         .select('id')
         .eq('bulan', '2026-01')
         .maybeSingle();
 
+      if (jan2026Error) {
+        console.error('Error fetching January 2026:', jan2026Error);
+      }
+
       if (jan2026) {
-        await supabase
+        const { error: updateError } = await supabase
           .from('laporan_bulanan')
-          .update({ saldo_awal: saldoAwal } as any)
+          .update({ saldo_awal: saldoAwal })
           .eq('id', jan2026.id);
+        
+        if (updateError) {
+          console.error('Error updating saldo awal January 2026:', updateError);
+          toast.error('Gagal menyimpan saldo awal');
+          return;
+        }
+        console.log('Saldo awal January 2026 updated to:', saldoAwal);
       } else {
-        await supabase
+        const { error: insertError } = await supabase
           .from('laporan_bulanan')
           .insert({
             bulan: '2026-01',
             saldo_awal: saldoAwal,
-          } as any);
+          });
+        
+        if (insertError) {
+          console.error('Error creating January 2026:', insertError);
+          toast.error('Gagal membuat record Januari 2026');
+          return;
+        }
+        console.log('Created January 2026 with saldo_awal:', saldoAwal);
       }
       
       toast.success('Pengaturan laporan berhasil disimpan');
