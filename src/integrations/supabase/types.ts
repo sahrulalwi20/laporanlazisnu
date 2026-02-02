@@ -43,8 +43,12 @@ export type Database = {
           id: string
           kabupaten: string | null
           kecamatan: string | null
+          nama_ketua: string | null
+          nama_manajer_keuangan: string | null
           nama_ranting: string | null
+          nama_sekretaris: string | null
           nama_upzis: string | null
+          no_hp_ketua: string | null
           saldo_awal: number
           updated_at: string
         }
@@ -55,8 +59,12 @@ export type Database = {
           id?: string
           kabupaten?: string | null
           kecamatan?: string | null
+          nama_ketua?: string | null
+          nama_manajer_keuangan?: string | null
           nama_ranting?: string | null
+          nama_sekretaris?: string | null
           nama_upzis?: string | null
+          no_hp_ketua?: string | null
           saldo_awal?: number
           updated_at?: string
         }
@@ -67,8 +75,12 @@ export type Database = {
           id?: string
           kabupaten?: string | null
           kecamatan?: string | null
+          nama_ketua?: string | null
+          nama_manajer_keuangan?: string | null
           nama_ranting?: string | null
+          nama_sekretaris?: string | null
           nama_upzis?: string | null
+          no_hp_ketua?: string | null
           saldo_awal?: number
           updated_at?: string
         }

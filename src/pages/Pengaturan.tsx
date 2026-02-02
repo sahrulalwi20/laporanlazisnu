@@ -26,6 +26,12 @@ const Pengaturan = () => {
   const [kecamatan, setKecamatan] = useState('');
   const [kabupaten, setKabupaten] = useState('');
 
+  // Pengurus
+  const [namaKetua, setNamaKetua] = useState('');
+  const [noHpKetua, setNoHpKetua] = useState('');
+  const [namaSekretaris, setNamaSekretaris] = useState('');
+  const [namaManajerKeuangan, setNamaManajerKeuangan] = useState('');
+
   // Password change
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -57,6 +63,10 @@ const Pengaturan = () => {
         setDesa(data.desa || '');
         setKecamatan(data.kecamatan || '');
         setKabupaten(data.kabupaten || '');
+        setNamaKetua((data as any).nama_ketua || '');
+        setNoHpKetua((data as any).no_hp_ketua || '');
+        setNamaSekretaris((data as any).nama_sekretaris || '');
+        setNamaManajerKeuangan((data as any).nama_manajer_keuangan || '');
       }
       setIsLoadingLaporan(false);
     }
@@ -89,7 +99,11 @@ const Pengaturan = () => {
             desa,
             kecamatan,
             kabupaten,
-          })
+            nama_ketua: namaKetua,
+            no_hp_ketua: noHpKetua,
+            nama_sekretaris: namaSekretaris,
+            nama_manajer_keuangan: namaManajerKeuangan,
+          } as any)
           .eq('id', existing.id);
       } else {
         // Create new
@@ -103,7 +117,11 @@ const Pengaturan = () => {
             kecamatan,
             kabupaten,
             saldo_awal: 0,
-          });
+            nama_ketua: namaKetua,
+            no_hp_ketua: noHpKetua,
+            nama_sekretaris: namaSekretaris,
+            nama_manajer_keuangan: namaManajerKeuangan,
+          } as any);
       }
       
       toast.success('Pengaturan laporan berhasil disimpan');
@@ -299,6 +317,51 @@ const Pengaturan = () => {
                         onChange={(e) => setKabupaten(e.target.value)}
                         placeholder="Nama Kabupaten"
                       />
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t">
+                    <h4 className="font-medium mb-4">Data Pengurus</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="namaKetua">Nama Ketua</Label>
+                        <Input
+                          id="namaKetua"
+                          value={namaKetua}
+                          onChange={(e) => setNamaKetua(e.target.value)}
+                          placeholder="Nama Ketua"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="noHpKetua">No. HP Ketua</Label>
+                        <Input
+                          id="noHpKetua"
+                          value={noHpKetua}
+                          onChange={(e) => setNoHpKetua(e.target.value)}
+                          placeholder="08xxxxxxxxxx"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="namaSekretaris">Nama Sekretaris</Label>
+                        <Input
+                          id="namaSekretaris"
+                          value={namaSekretaris}
+                          onChange={(e) => setNamaSekretaris(e.target.value)}
+                          placeholder="Nama Sekretaris"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="namaManajerKeuangan">Nama Manajer Keuangan</Label>
+                        <Input
+                          id="namaManajerKeuangan"
+                          value={namaManajerKeuangan}
+                          onChange={(e) => setNamaManajerKeuangan(e.target.value)}
+                          placeholder="Nama Manajer Keuangan"
+                        />
+                      </div>
                     </div>
                   </div>
 
