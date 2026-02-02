@@ -162,10 +162,10 @@ export function useCloudData() {
         transaksi: transaksiList,
         upzisNama: existing.nama_upzis || 'UPZIS/JPZIS NU CARE LAZISNU',
         pengurus: {
-          ketua: '',
-          noHpKetua: '',
-          sekretaris: '',
-          manajerKeuangan: '',
+          ketua: existing.nama_ketua || '',
+          noHpKetua: existing.no_hp_ketua || '',
+          sekretaris: existing.nama_sekretaris || '',
+          manajerKeuangan: existing.nama_manajer_keuangan || '',
         },
       });
     } catch (error) {
