@@ -38,6 +38,7 @@ export interface LaporanBulanan {
   saldoAwal: number;
   transaksi: Transaksi[];
   upzisNama: string;
+  namaRanting: string;
   pengurus: Pengurus;
 }
 

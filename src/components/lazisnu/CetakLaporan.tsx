@@ -95,7 +95,7 @@ export function CetakLaporan({ laporan, ringkasan }: CetakLaporanProps) {
             ${logoLazisnu ? `<img src="${logoLazisnu}" alt="Logo LAZISNU" class="header-logo" />` : '<div style="width:80px"></div>'}
             <div class="header-center">
               <h1>REKAP LAPORAN KEUANGAN</h1>
-              <h2>${laporan.upzisNama}</h2>
+              <h2>${laporan.upzisNama}${laporan.namaRanting ? ' ' + laporan.namaRanting : ''}</h2>
               <p>BULAN: ${getNamaBulan(laporan.bulan).toUpperCase()} ${laporan.tahun}</p>
             </div>
             ${logoNu ? `<img src="${logoNu}" alt="Logo NU" class="header-logo" />` : '<div style="width:80px"></div>'}

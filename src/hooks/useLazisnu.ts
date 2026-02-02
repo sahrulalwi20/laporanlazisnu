@@ -44,6 +44,7 @@ function migrateOldData(): DataLazisnu | null {
             tanggal: new Date(t.tanggal),
           })) || [],
           upzisNama: data.upzisNama || 'UPZIS/JPZIS NU CARE LAZISNU',
+          namaRanting: data.namaRanting || '',
           pengurus: data.pengurus || getDefaultPengurus(),
         },
       },
@@ -142,6 +143,7 @@ export function useLazisnu() {
         ...existing,
         saldoAwal: calculatedSaldoAwal,
         upzisNama: data.upzisNama,
+        namaRanting: existing.namaRanting || '',
         pengurus: data.pengurus,
       };
     }
@@ -154,6 +156,7 @@ export function useLazisnu() {
       saldoAwal,
       transaksi: [],
       upzisNama: data.upzisNama,
+      namaRanting: '',
       pengurus: data.pengurus,
     };
   }, [data, monthKey, currentMonth.bulan, currentMonth.tahun]);
@@ -171,6 +174,7 @@ export function useLazisnu() {
         saldoAwal: 0,
         transaksi: [],
         upzisNama: prev.upzisNama,
+        namaRanting: '',
         pengurus: prev.pengurus,
       };
       
@@ -211,6 +215,7 @@ export function useLazisnu() {
         saldoAwal: calculateSaldoAwal(prev, currentMonth.bulan, currentMonth.tahun),
         transaksi: [],
         upzisNama: prev.upzisNama,
+        namaRanting: '',
         pengurus: prev.pengurus,
       };
       
